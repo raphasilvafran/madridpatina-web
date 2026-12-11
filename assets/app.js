@@ -3858,7 +3858,7 @@
     for (const sn of Object.values(LIVE.snaps)) {
       if (sn.estado !== 'directo' && sn.estado !== 'descanso') continue;
       const r = enCalendario(sn);
-      if (r && [r.local, r.vis].sort().join('|') + r.c.fecha === k) return sn;
+      if (r && claveIntro(r.L.id, r.local, r.vis, r.c.fecha) === k) return sn;
     }
     return null;
   }
@@ -3866,10 +3866,13 @@
     for (const sn of Object.values(LIVE.snaps)) {
       if (sn.estado !== 'final') continue;
       const r = enCalendario(sn);
-      if (r && [r.local, r.vis].sort().join('|') + r.c.fecha === k) return sn;
+      if (r && claveIntro(r.L.id, r.local, r.vis, r.c.fecha) === k) return sn;
     }
     return null;
   }
+  // un partido = liga + los dos equipos + el día (un derbi sale una vez). Con la liga: Alevín e Infantil se llaman igual en la
+  // FMP («MADRIDPATINA») y pueden jugar el mismo día contra el mismo rival (13/12/2026, los dos contra KAMIKAZES B)
+  const claveIntro = (lid, local, vis, fecha) => lid + '|' + [local, vis].sort().join('|') + fecha;
   const IN = { mostrado: {}, pend: {}, visto: 0, cola: null, ps: [], clave: '' };
   function partidosFinde() {
     const ahora = Date.now(), d0 = new Date(), hoy = d0.getFullYear() + '-' + p2(d0.getMonth() + 1) + '-' + p2(d0.getDate());
@@ -3878,7 +3881,7 @@
     A.equipos.forEach(e => (e.cal || []).forEach(c => {
       if (!c.fecha || c.descanso || c.fecha < lunes) return;
       const local = c.casa ? e.nombre : c.rival, vis = c.casa ? c.rival : e.nombre;
-      const k = [local, vis].sort().join('|') + c.fecha;   // derbi: una sola fila
+      const k = claveIntro(e.ligaId, local, vis, c.fecha);   // derbi: una sola fila
       if (visto[k]) return;
       // ya terminado esta semana: con su resultado (del directo o, si no, del calendario) y enlace a su resumen
       const fin = c.fecha <= hoy ? finIntro(k) : null;
@@ -4006,14 +4009,17 @@
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Próximos partidos');
     el.innerHTML = `<div class="iv"><div class="iv-cab"><span class="marca iv-marca" aria-label="MADRIDPATINA · Hockey Línea"><img src="assets/marca/mphl-horizontal.svg" alt="" width="171" height="30" style="height:30px;width:auto"></span>
         <button class="iv-x" type="button" aria-label="Cerrar" data-cierra>✕</button></div>
-      <div class="iv-centro"><div class="iv-tit">${titIntro(ps)}</div><div class="caja">${ps.map(filaIntro).join('')}</div></div>
+      <div class="iv-centro"><div class="iv-tit">${titIntro(ps)}</div><div class="caja">${ps.map(filaIntro).join('')}</div><div class="iv-cambios" data-cambios hidden></div></div>
       <div class="iv-pie"><button class="btn p iv-entrar" type="button" data-cierra>Entrar</button><span class="iv-m">o desliza hacia arriba</span><span class="iv-d">o pulsa Esc</span></div></div>`;
     document.body.appendChild(el);
+    cambiosIntro();
     document.documentElement.style.overflow = 'hidden';
     el.focus({ preventScroll: true });
     el.addEventListener('click', e => {
       if (e.target.closest('[data-cierra]')) return cerrarIntro();
-      const f = e.target.closest('.fila[data-href]');   // terminado → su resumen; en juego → su directo
+      if (e.target.closest('[data-cambios-abre]')) return el.classList.add('ver-cambios');   // los cambios, en el sitio de la lista
+      if (e.target.closest('[data-cambios-vuelve]')) return el.classList.remove('ver-cambios');
+      const f = e.target.closest('.fila[data-href], .iv-cb[data-href]');   // terminado → su resumen; en juego → su directo
       if (f) { const h = f.dataset.href; cerrarIntro(); location.hash = h; }
     });
     let y0 = null;   // deslizar hacia arriba (en el ordenador, la rueda hacia abajo)
@@ -4032,6 +4038,35 @@
     };
     introReloj = setTimeout(tic, 60000 - Date.now() % 60000 + 50);
   }
+  // «Cambios recientes»: partidos que ya tenían fecha y hora (confirmados) y la FMP les ha cambiado la fecha o la hora en las
+  // últimas 3 semanas (agenda.py → «cambio»), sean de este fin de semana o no. Los que solo tenían fecha no cuentan: era
+  // provisional. Debajo de la lista (como mucho 5; el resto, en el Calendario). Si no cabe sin tapar partidos, en una línea
+  // («3 cambios recientes… Ver») que los enseña en el sitio de la lista, con «Volver a los partidos».
+  function cambiosIntro() {
+    if (!introEl) return;
+    if (!AGE) { cargarAgenda().then(cambiosIntro); return; }
+    const caja = introEl.querySelector('[data-cambios]'); if (!caja) return;
+    const vis = {}, cs = AGE.partidos.filter(m => m.cambio && m.fecha && m.fecha >= hoyISO() && m.gl == null)
+      .filter(m => { const k = m.liga + m.local + m.visitante + m.fecha; return vis[k] ? false : (vis[k] = 1); })
+      .sort((a, b) => (a.fecha + (a.hora || '99')).localeCompare(b.fecha + (b.hora || '99')));
+    if (!cs.length) return;
+    const nos = m => (ours(m.local) && ours(m.visitante) ? 'MP ' + m.eq : eqCorto(m)), riv = m => (ours(m.local) && ours(m.visitante) ? 'derbi' : 'vs ' + abr(m.rival));
+    const fila = m => {
+      const a = m.cambio, misma = a.fecha === m.fecha, nueva = m.hora || 'hora por fijar', lid = (A.ligas.find(l => l.corto === m.liga) || {}).id;
+      const que = misma ? `${esc(fd(m.fecha))} · <s>${esc(a.hora)}</s> → <b>${esc(nueva)}</b>` : `<s>${esc(fd(a.fecha))} · ${esc(a.hora)}</s> → <b>${esc(fd(m.fecha))} · ${esc(nueva)}</b>`;
+      return `<div class="iv-cb"${lid ? ` data-href="${esc(hPar(lid, m.j, m.local, m.visitante))}"` : ''}><span class="iv-cb-q"><b class="mp">${esc(nos(m))}</b> ${esc(riv(m))}</span><span class="iv-cb-c">${que}</span></div>`;
+    };
+    const n = cs.length, txt = n === 1 ? '1 cambio reciente de fecha y hora' : n + ' cambios recientes de fecha y hora';
+    caja.innerHTML = `<button type="button" class="iv-cb-abre" data-cambios-abre><span>${txt}</span><b>Ver</b></button>
+      <span class="etq">Cambios recientes de fecha y hora</span>${cs.slice(0, 5).map(fila).join('')}${n > 5 ? `<a class="iv-cb-mas" href="#/calendario" data-cierra>y ${n - 5} más en el Calendario →</a>` : ''}
+      <button type="button" class="iv-cb-vuelve" data-cambios-vuelve>‹ Volver a los partidos</button>`;
+    caja.hidden = false;
+    // si con el bloque entero los partidos ya no caben (la ventana no se desplaza), queda en una línea que lo abre en su sitio
+    const lista = introEl.querySelector('.caja');
+    caja.classList.toggle('plegado', lista.scrollHeight > lista.clientHeight + 2);
+  }
+  // nuestro equipo en una línea corta: «MP D», «MP AL» / «MP IN» (en la FMP la cantera se llama solo «MADRIDPATINA»)
+  const eqCorto = m => { const e = A.equipos.find(x => x.id === m.eq); return e ? 'MP ' + letraOf(e) : 'MP'; };
   function teclaIntro(e) { if (e.key === 'Escape') cerrarIntro(); }
   function cerrarIntro() {
     if (!introEl) return;

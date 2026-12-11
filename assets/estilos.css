@@ -2721,6 +2721,30 @@ a.pre-l:hover { color: #FFFFFF; background: #18181B; }
 .intro .cuando.envivo { display: flex; align-items: center; gap: 6px; }
 .intro .cuando.envivo i { width: 7px; height: 7px; border-radius: 50%; background: #D3202A; animation: mpPulse 1.6s infinite; }
 .intro .cifras { display: flex; gap: 6px; }
+/* cambios recientes de fecha y hora (partidos ya confirmados), debajo de la lista */
+.intro .iv-cambios { width: 100%; max-width: 343px; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(42,36,16,.94); border: 1px solid #5C4A12; }
+.intro .iv-cambios[hidden] { display: none; }
+.intro .iv-cambios .etq { color: #FFB347; font-size: 12px; }
+.intro .iv-cb { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 13px; font-weight: 600; color: #C9C9CE; }
+.intro .iv-cb[data-href] { cursor: pointer; }
+.intro .iv-cb-q { white-space: nowrap; }
+.intro .iv-cb-q b.mp { color: #FF6B63; font-weight: 800; }
+.intro .iv-cb-c { white-space: nowrap; text-transform: uppercase; }
+.intro .iv-cb-c s { color: #8A8A8F; }
+.intro .iv-cb-c b { color: #FFB347; font-weight: 800; }
+.intro .iv-cb-mas { font-size: 13px; font-weight: 700; }
+.intro .iv-cb-abre, .intro .iv-cb-vuelve { display: none; border: 0; background: none; padding: 0; }
+.intro .iv-cambios.plegado { padding: 0; }
+.intro .iv-cambios.plegado .etq, .intro .iv-cambios.plegado .iv-cb, .intro .iv-cambios.plegado .iv-cb-mas { display: none; }
+.intro .iv-cambios.plegado .iv-cb-abre { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #FFB347; text-align: left; text-transform: uppercase; letter-spacing: .04em; }
+.intro .iv-cb-abre b { flex: none; padding: 3px 10px; border-radius: 999px; background: #FFB347; color: #0D0D0E; font-weight: 800; }
+.intro.ver-cambios .caja { display: none; }
+.intro.ver-cambios .iv-cambios.plegado { padding: 10px 12px; }
+.intro.ver-cambios .iv-cambios.plegado .iv-cb-abre { display: none; }
+.intro.ver-cambios .iv-cambios.plegado .etq { display: block; }
+.intro.ver-cambios .iv-cambios.plegado .iv-cb { display: flex; }
+.intro.ver-cambios .iv-cambios.plegado .iv-cb-mas { display: block; }
+.intro.ver-cambios .iv-cb-vuelve { display: block; align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 700; color: #F4F4F5; }
 .intro .bloque { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .intro .num { position: relative; overflow: hidden; min-width: 36px; padding: 0 4px; border-radius: 6px; background: #26262A; text-align: center;
   font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 24px; line-height: 1.05; font-variant-numeric: tabular-nums; }
@@ -2747,7 +2771,7 @@ a.pre-l:hover { color: #FFFFFF; background: #18181B; }
 .intro .iv-d { display: none; }
 @media (min-width: 721px) {
   .intro .iv { padding: 24px 32px 32px; }
-  .intro .caja { max-width: 600px; }
+  .intro .caja, .intro .iv-cambios { max-width: 600px; }
   .intro .fila { padding: 12px; }
   .intro .fila.con-derbi { grid-template-columns: 22px minmax(0, 1fr) auto; }
   .intro .vs-t .esc { width: 36px; height: 36px; } .intro .vs-t b, .intro .vs-t i { font-size: 22px; }
@@ -2755,6 +2779,12 @@ a.pre-l:hover { color: #FFFFFF; background: #18181B; }
   .intro .gcapa b { font-size: 48px; } .intro .gcapa span { font-size: 22px; }
   .intro .iv-entrar { width: auto; padding: 0 32px; }
   .intro .iv-m { display: none; } .intro .iv-d { display: inline; }
+}
+/* pantallas bajas (también el ordenador, por eso va después): algo más juntos, para que quepan los partidos del fin de semana */
+@media (max-height: 860px) {
+  .intro .iv-centro { gap: 12px; }
+  .intro .fila { padding-top: 5px; padding-bottom: 5px; }
+  .intro .iv-pie { gap: 4px; padding-top: 8px; }
 }
 
 /* ── Gol en el directo (rediseño, fase 6): banda que cruza el centro en 1,6 s; el marcador sigue visible ── */
