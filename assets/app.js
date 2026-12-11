@@ -341,7 +341,7 @@
   // «en casa» = se juega en nuestra pista (lo decide la agenda con la pista de la FMP y ajustes.json → pistas_casa), no
   // «somos el local del calendario»: a veces la FMP nos pone de locales en la pista del rival. Sin agenda, lo del calendario.
   // c.casa sigue diciendo quién es el local (el orden de los nombres y del marcador).
-  function enCasaDe(eqId, c) { const ag = AGE && AGE.partidos.find(m => m.eq === eqId && m.j === c.j && m.fecha === c.fecha); return ag ? !!ag.casa : !!c.casa; }
+  function enCasaDe(eqId, c) { const ag = AGE && AGE.partidos.find(m => m.eq === eqId && m.fecha === c.fecha && (c.j == null || m.j === c.j)); return ag ? !!ag.casa : !!c.casa; }
   // sobre qué escudo va la estrella: el nuestro (en un derbi, el del local)
   const ladoCasa = (local, vis) => (ours(local) ? local : ours(vis) ? vis : null);
   // ── en casa · ven a vernos: los días que jugamos en casa en ese fin de semana, con todos los partidos de la pista ──
@@ -410,7 +410,7 @@
       } else if (p) {
         chip = ganada(n) ? '<span class="chip v">VICTORIA</span>' : '<span class="chip d">DERROTA</span>';
         score = p.goles_nuestros + (p.penaltis === true ? '<span class="b-pen">B</span>' : '') + '–' + p.goles_rival + (p.penaltis === false ? '<span class="b-pen">B</span>' : '');
-        rival = p.rival; rivalCrest = p.rival; donde = (p.en_casa ? 'En casa' : 'Fuera') + ' · ' + fd(p.fecha);
+        rival = p.rival; rivalCrest = p.rival; donde = (enCasaDe(e.id, { fecha: p.fecha, casa: p.en_casa }) ? 'En casa' : 'Fuera') + ' · ' + fd(p.fecha);
         puesto = c0 ? c0.puesto + 'º de ' + c0.de + ' · ' + c0.pts + ' pts' : '';
         mov = `<span class="sem-mov ${dp > 0 ? 'sube' : dp < 0 ? 'baja' : ''}">${dp > 0 ? '▲ ' + dp : dp < 0 ? '▼ ' + -dp : '='}</span>`;
       } else {
@@ -593,7 +593,7 @@
     const pos = n => { const r = L.clasif.find(y => y.equipo === n); return r ? r.puesto + 'º de ' + L.clasif.length + ' · ' + r.pts + (r.pts === 1 ? ' punto' : ' puntos') : ''; };
     const lado = n => { const hc = hClub(n); return `<div class="pv-eq">${escudo(n, 0, 'pv')}${hc ? `<a class="pv-n pv-club" href="${hc}">${esc(etqEq(n, lid))}</a>` : `<span class="pv-n${ours(n) ? ' mp' : ''}">${esc(etqEq(n, lid))}</span>`}<span class="pv-pos">${esc(pos(n))}</span></div>`; };
     const pasado = c.fecha && c.fecha < hoyISO(), conRes = c.gl != null;
-    const chips = (pasado ? `<span class="chip ambar pv-chip">${conRes ? 'ACTA PENDIENTE' : 'SIN RESULTADO'}</span>` : '<span class="chip neutro pv-chip">PREVIA</span>') + (derbi ? '<span class="chip derbi pv-chip">DERBI</span>' : ours(c.local) ? '<span class="chip casa pv-chip">EN CASA</span>' : '<span class="chip neutro pv-chip">FUERA</span>');
+    const chips = (pasado ? `<span class="chip ambar pv-chip">${conRes ? 'ACTA PENDIENTE' : 'SIN RESULTADO'}</span>` : '<span class="chip neutro pv-chip">PREVIA</span>') + (derbi ? '<span class="chip derbi pv-chip">DERBI</span>' : (ag.casa != null ? ag.casa : ours(c.local)) ? '<span class="chip casa pv-chip">EN CASA</span>' : '<span class="chip neutro pv-chip">FUERA</span>');
     const avisos = pasado ? '' : [!c.hora && c.fecha ? 'La FMP aún no ha puesto la hora. La cuenta atrás cuenta solo los días hasta entonces.' : ''].filter(Boolean).join(' ');
     const cab = `<div class="pv-chips">${chips}</div>
       <div class="pv-cab">${lado(c.local)}<div class="pv-c">${pasado && conRes ? `<span class="pv-hora cifra">${c.gl}–${c.gv}</span>` : `<span class="pv-hora cifra">${esc(c.hora || '—')}</span>`}<span class="pv-dia">${esc(c.fecha ? fd(c.fecha) : 'Fecha por fijar')}</span>
