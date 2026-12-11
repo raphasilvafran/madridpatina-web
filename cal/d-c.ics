@@ -26,232 +26,232 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:D-4818-j1-RAPTORSB@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;TZID=Europe/Madrid:20261004T133000
 DTEND;TZID=Europe/Madrid:20261004T150500
 SUMMARY:RAPTORS B 3–0 MADRIDPATINA D
 DESCRIPTION:Senior 4 · jornada 1\nCómo llegar: https://www.google.com/map
- s/dir/?api=1&destination=40.4642717\,-3.7503093\nhttps://arsel1994.github.
- io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ s/dir/?api=1&destination=40.4642717\,-3.7503093\nhttps://raphasilvafran.gi
+ thub.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Parque Deportivo Puerta de Hierro
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j2-MADRIDPATINAC@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;TZID=Europe/Madrid:20261018T200000
 DTEND;TZID=Europe/Madrid:20261018T213500
 SUMMARY:MADRIDPATINA D 5–5 MADRIDPATINA C
 DESCRIPTION:Senior 4 · jornada 2 · en casa\nCómo llegar: https://www.goo
- gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994.
- github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilva
+ fran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j3-PINGUINOSD@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;TZID=Europe/Madrid:20261024T183000
 DTEND;TZID=Europe/Madrid:20261024T200500
 SUMMARY:PINGÜINOS D 4–4 MADRIDPATINA D
 DESCRIPTION:Senior 4 · jornada 3\nCómo llegar: https://www.google.com/map
- s/dir/?api=1&destination=40.5092751\,-3.6772509\nhttps://arsel1994.github.
- io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ s/dir/?api=1&destination=40.5092751\,-3.6772509\nhttps://raphasilvafran.gi
+ thub.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Instalación Deportiva Municipal Las Tablas
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j4-CORSARIOS@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;TZID=Europe/Madrid:20261108T191500
 DTEND;TZID=Europe/Madrid:20261108T205000
 SUMMARY:MADRIDPATINA D 2–7 CORSARIOS
 DESCRIPTION:Senior 4 · jornada 4 · en casa\nCómo llegar: https://www.goo
- gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994.
- github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilva
+ fran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j5-MADRIDPATINAB@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;TZID=Europe/Madrid:20261122T163000
 DTEND;TZID=Europe/Madrid:20261122T180500
 SUMMARY:MADRIDPATINA B 5–6 MADRIDPATINA D
 DESCRIPTION:Senior 4 · jornada 5 · en casa\nCómo llegar: https://www.goo
- gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994.
- github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilva
+ fran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j6-LOBOSCASTILLAC@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;TZID=Europe/Madrid:20261129T151500
 DTEND;TZID=Europe/Madrid:20261129T165000
 SUMMARY:MADRIDPATINA D 0–8 LOBOS CASTILLA C
 DESCRIPTION:Senior 4 · jornada 6 · en casa\nCómo llegar: https://www.goo
- gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994.
- github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilva
+ fran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j7-VIKINGSB@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;TZID=Europe/Madrid:20261212T141000
 DTEND;TZID=Europe/Madrid:20261212T154500
 SUMMARY:VIKINGS B – MADRIDPATINA D
 DESCRIPTION:Senior 4 · jornada 7\nCómo llegar: https://www.google.com/map
- s/dir/?api=1&destination=40.5816923\,-4.0097366\nhttps://arsel1994.github.
- io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ s/dir/?api=1&destination=40.5816923\,-4.0097366\nhttps://raphasilvafran.gi
+ thub.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal Galapagar
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j8-MAMUTSE@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;TZID=Europe/Madrid:20261220T184500
 DTEND;TZID=Europe/Madrid:20261220T202000
 SUMMARY:MADRIDPATINA D – MAMUTS E
 DESCRIPTION:Senior 4 · jornada 8 · en casa\nCómo llegar: https://www.goo
- gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994.
- github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ gle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilva
+ fran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j9-KAMIKAZESD@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;TZID=Europe/Madrid:20270109T110000
 DTEND;TZID=Europe/Madrid:20270109T123500
 SUMMARY:KAMIKAZES D – MADRIDPATINA D
 DESCRIPTION:Senior 4 · jornada 9\nCómo llegar: https://www.google.com/map
- s/dir/?api=1&destination=40.601759\,-3.7003615\nhttps://arsel1994.github.i
- o/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ s/dir/?api=1&destination=40.601759\,-3.7003615\nhttps://raphasilvafran.git
+ hub.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Centro Deportivo Laura Oter
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j10-RAPTORSB@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
 TRANSP:TRANSPARENT
 SUMMARY:MADRIDPATINA D – RAPTORS B (hora por fijar)
 DESCRIPTION:Senior 4 · jornada 10 · en casa\nCómo llegar: https://www.go
- ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994
- .github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilv
+ afran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j11-MADRIDPATINAC@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270206
 DTEND;VALUE=DATE:20270207
 TRANSP:TRANSPARENT
 SUMMARY:MADRIDPATINA C – MADRIDPATINA D (hora por fijar)
 DESCRIPTION:Senior 4 · jornada 11 · en casa\nCómo llegar: https://www.go
- ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994
- .github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilv
+ afran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j12-PINGUINOSD@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270220
 DTEND;VALUE=DATE:20270221
 TRANSP:TRANSPARENT
 SUMMARY:MADRIDPATINA D – PINGÜINOS D (hora por fijar)
 DESCRIPTION:Senior 4 · jornada 12 · en casa\nCómo llegar: https://www.go
- ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994
- .github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilv
+ afran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j13-CORSARIOS@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270227
 DTEND;VALUE=DATE:20270228
 TRANSP:TRANSPARENT
 SUMMARY:CORSARIOS – MADRIDPATINA D (hora por fijar)
 DESCRIPTION:Senior 4 · jornada 13\nCómo llegar: https://www.google.com/ma
- ps/dir/?api=1&destination=40.3500351\,-3.71939\nhttps://arsel1994.github.i
- o/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ ps/dir/?api=1&destination=40.3500351\,-3.71939\nhttps://raphasilvafran.git
+ hub.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Plata y Castañar
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j14-MADRIDPATINAB@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270313
 DTEND;VALUE=DATE:20270314
 TRANSP:TRANSPARENT
 SUMMARY:MADRIDPATINA D – MADRIDPATINA B (hora por fijar)
 DESCRIPTION:Senior 4 · jornada 14 · en casa\nCómo llegar: https://www.go
- ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994
- .github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilv
+ afran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j15-LOBOSCASTILLAC@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270403
 DTEND;VALUE=DATE:20270404
 TRANSP:TRANSPARENT
 SUMMARY:LOBOS CASTILLA C – MADRIDPATINA D (hora por fijar)
 DESCRIPTION:Senior 4 · jornada 15\nCómo llegar: https://www.google.com/ma
- ps/dir/?api=1&destination=40.1989347\,-3.7946579\nhttps://arsel1994.github
- .io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ ps/dir/?api=1&destination=40.1989347\,-3.7946579\nhttps://raphasilvafran.g
+ ithub.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Colegio Castilla
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j16-VIKINGSB@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270417
 DTEND;VALUE=DATE:20270418
 TRANSP:TRANSPARENT
 SUMMARY:MADRIDPATINA D – VIKINGS B (hora por fijar)
 DESCRIPTION:Senior 4 · jornada 16 · en casa\nCómo llegar: https://www.go
- ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994
- .github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilv
+ afran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j17-MAMUTSE@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270508
 DTEND;VALUE=DATE:20270509
 TRANSP:TRANSPARENT
 SUMMARY:MAMUTS E – MADRIDPATINA D (hora por fijar)
 DESCRIPTION:Senior 4 · jornada 17\nCómo llegar: https://www.google.com/ma
  ps/search/?api=1&query=Instalación+Deportiva+Municipal+Básica+Los+Rosale
- s+Madrid\nhttps://arsel1994.github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ s+Madrid\nhttps://raphasilvafran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Instalación Deportiva Municipal Básica Los Rosales
 END:VEVENT
 BEGIN:VEVENT
 UID:D-4818-j18-KAMIKAZESD@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270515
 DTEND;VALUE=DATE:20270516
 TRANSP:TRANSPARENT
 SUMMARY:MADRIDPATINA D – KAMIKAZES D (hora por fijar)
 DESCRIPTION:Senior 4 · jornada 18 · en casa\nCómo llegar: https://www.go
- ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://arsel1994
- .github.io/madridpatina-web/#/equipo/D
-URL:https://arsel1994.github.io/madridpatina-web/#/equipo/D
+ ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilv
+ afran.github.io/madridpatina-web/#/equipo/D
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/D
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-javier-alejandro-rodriguez-vaello@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270316
 DTEND;VALUE=DATE:20270317
 TRANSP:TRANSPARENT
@@ -260,7 +260,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-miguel-giner@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270504
 DTEND;VALUE=DATE:20270505
 TRANSP:TRANSPARENT
@@ -269,7 +269,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-miguel-alegre-coronado@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270305
 DTEND;VALUE=DATE:20270306
 TRANSP:TRANSPARENT
@@ -278,7 +278,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-jose-luis-garcia-sanz@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270211
 DTEND;VALUE=DATE:20270212
 TRANSP:TRANSPARENT
@@ -287,7 +287,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-julia-garcia-palacios@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270718
 DTEND;VALUE=DATE:20270719
 TRANSP:TRANSPARENT
@@ -296,7 +296,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-shania-sanchez-muller-magg@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20261229
 DTEND;VALUE=DATE:20261230
 TRANSP:TRANSPARENT
@@ -305,7 +305,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-carlos-arceo-yela@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20261208
 DTEND;VALUE=DATE:20261209
 TRANSP:TRANSPARENT
@@ -314,7 +314,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-gonzalo-maestro-garcia@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270421
 DTEND;VALUE=DATE:20270422
 TRANSP:TRANSPARENT
@@ -323,7 +323,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-manuel-guerrero-monus@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20261015
 DTEND;VALUE=DATE:20261016
 TRANSP:TRANSPARENT
@@ -332,7 +332,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-eduardo-mazon-ituarte@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270307
 DTEND;VALUE=DATE:20270308
 TRANSP:TRANSPARENT
@@ -341,7 +341,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-maria-del-carmen-blanquez-hernandez@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270325
 DTEND;VALUE=DATE:20270326
 TRANSP:TRANSPARENT
@@ -350,7 +350,7 @@ DESCRIPTION:MADRIDPATINA
 END:VEVENT
 BEGIN:VEVENT
 UID:cumple-hector-alejandro-chino-cruz@madridpatina
-DTSTAMP:20261211T175501Z
+DTSTAMP:20261211T175839Z
 DTSTART;VALUE=DATE:20270730
 DTEND;VALUE=DATE:20270731
 TRANSP:TRANSPARENT

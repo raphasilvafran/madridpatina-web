@@ -2729,7 +2729,7 @@
     ctx.fillStyle = '#18181B'; ctx.fillRect(0, 1250, 1080, 100);
     if (esc_) { ctx.save(); ctx.beginPath(); ctx.arc(110, 1300, 34, 0, 7); ctx.clip(); ctx.drawImage(esc_, 76, 1266, 68, 68); ctx.restore(); }
     ctx.fillStyle = '#F4F4F5'; ctx.font = "900 40px 'Big Shoulders Display'"; ctx.fillText('MADRIDPATINA', 164, 1300);
-    ctx.fillStyle = '#A6A6AD'; ctx.font = "600 26px 'IBM Plex Sans Condensed'"; ctx.fillText('Temporada ' + A.temporada + ' · arsel1994.github.io/madridpatina-web', 164, 1334);
+    ctx.fillStyle = '#A6A6AD'; ctx.font = "600 26px 'IBM Plex Sans Condensed'"; ctx.fillText('Temporada ' + A.temporada + ' · raphasilvafran.github.io/madridpatina-web', 164, 1334);
   }
   async function tarjetaJugador(k) {
     const p = A.jugadores[k]; if (!p) return null;
