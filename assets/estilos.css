@@ -1574,6 +1574,13 @@ a.an-tg:hover { background: #1B2A38; color: #FFFFFF; }
 .casa-t.mp .casa-us { font-size: 22px; color: #FF6B63; font-weight: 900; }
 .casa-frase { font-size: 16px; font-weight: 600; color: #F4F4F5; border-top: 1px solid #5A2A2E; padding-top: 14px; }
 @keyframes mpGira { to { transform: rotate(360deg); } }
+/* fuera · ven a animarnos: la misma línea de horas, sin el rojo de casa ni estrellas (un punto por partido) */
+.vernos.fuera { background: #18181B; border: 1px solid #3A3A40; }
+.vernos.fuera .casa-cab .etq { color: #C9C9CE; }
+.vernos.fuera .casa-t::before, .vernos.fuera .casa-linea::before { background: #3A3A40; }
+.vernos.fuera .casa-frase { border-top-color: #3A3A40; }
+.casa-pto { display: block; width: 14px; height: 14px; margin-left: 4px; border-radius: 50%; background: #D3202A; box-shadow: 0 0 0 4px #18181B; position: relative; z-index: 1; }
+.casa-ir { white-space: nowrap; margin-left: 6px; }
 @media (min-width: 721px) {
   .casa-pista { font-size: 24px; }
   .casa-linea { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 24px; }

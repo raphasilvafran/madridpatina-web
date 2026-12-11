@@ -231,7 +231,7 @@
       if (vistos[k]) return; vistos[k] = 1;
       const ag = age[e.id + '|' + c.j] || {};
       const otro = c.derbi ? A.equipos.find(x => x.ligaId === e.ligaId && x.nombre === c.rival) : null;
-      out.push({ k, e, otro, ligaId: e.ligaId, L: lgOf(e.ligaId), j: c.j, fecha: c.fecha, hora: c.hora || null, ts: tsDe(c.fecha, c.hora || '23:59'), local, vis, casa: c.casa, derbi: !!c.derbi,
+      out.push({ k, e, otro, ligaId: e.ligaId, L: lgOf(e.ligaId), j: c.j, fecha: c.fecha, hora: c.hora || null, ts: tsDe(c.fecha, c.hora || '23:59'), local, vis, casa: c.casa, enCasa: enCasaDe(e.id, c), derbi: !!c.derbi,
         mid: c.mid, resultado: c.resultado, pista: ag.pista || null, habitual: !!ag.habitual });
     }));
     return out.sort((a, b) => a.ts - b.ts);
@@ -282,7 +282,7 @@
     return `<a class="hero tarjeta" href="${hPar(m.ligaId, m.j, m.local, m.vis)}">
       <div class="hero-cab"><span class="hero-liga">${esc((m.L && m.L.corto) || '')}</span><span class="hero-chips">${chips}</span></div>
       <div class="hero-cuerpo">
-        <div class="hero-eq"><div class="hero-escs">${m.casa && ours(m.local) ? escudoCasa(m.local, 0, 'g') : escudo(m.local, 0, 'g')}${escudo(m.vis, 0, 'g')}</div><div class="hero-nombres">${nom(m.local)}<span class="hero-vs">VS</span>${nom(m.vis)}</div></div>
+        <div class="hero-eq"><div class="hero-escs">${[m.local, m.vis].map(n => m.enCasa && n === ladoCasa(m.local, m.vis) ? escudoCasa(n, 0, 'g') : escudo(n, 0, 'g')).join('')}</div><div class="hero-nombres">${nom(m.local)}<span class="hero-vs">VS</span>${nom(m.vis)}</div></div>
         <div class="hero-ca"><span class="etq">${m.hora ? 'Empieza en' : 'Faltan · hora por fijar'}</span>${cuentaHtml(m, 'grande')}</div>
       </div>
       ${P ? `<div class="hero-pron">${barraPron(P)}<div class="hero-pron-t">Ganamos el ${P.g} % de las veces · penaltis ${P.e} %</div></div>` : ''}
@@ -293,7 +293,7 @@
     const fin = m.st === 'fin' || m.st === 'pendiente', P = m.derbi || fin ? null : pronDe(m.ligaId, m.j, m.local, m.vis);
     // rediseño final: sin «EN CASA» ni fondo rojo en la lista (lo de casa ya va en «En casa · ven a vernos»)
     const chips = m.st === 'pendiente' ? '<span class="chip ambar">ACTA PENDIENTE</span>' : fin ? '<span class="chip neutro">FINAL</span>' : m.derbi ? '<span class="chip derbi">DERBI</span>' : '';
-    const lado = n => `${m.casa && !fin && n === m.local && ours(n) ? escudoCasa(n, 28) : escudo(n, 28)}<span class="ff-n${ours(n) && !fin ? ' mp' : ''}">${esc(etqEq(n, m.ligaId, true))}</span>`;
+    const lado = n => `${m.enCasa && !fin && n === ladoCasa(m.local, m.vis) ? escudoCasa(n, 28) : escudo(n, 28)}<span class="ff-n${ours(n) && !fin ? ' mp' : ''}">${esc(etqEq(n, m.ligaId, true))}</span>`;
     let der;
     if (m.st === 'fin') {
       const sn = m.sn, [gl, gv] = sn && sn.estado === 'final' && !m.resultado ? [sn.gl || 0, sn.gv || 0] : m.resultado ? (([a, b]) => (m.casa ? [a, b] : [b, a]))(m.resultado.split('-').map(Number)) : [0, 0];
@@ -338,29 +338,37 @@
   const ESTRELLA = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><polygon points="' + Array.from({ length: 24 }, (_, i) => { const r = i % 2 ? 4.2 : 10, a = i * Math.PI / 12 - Math.PI / 2; return (r * Math.cos(a)).toFixed(2) + ',' + (r * Math.sin(a)).toFixed(2); }).join(' ') + '"/></svg>';
   // marca de «jugamos en casa» sobre nuestro escudo (sustituye a la etiqueta EN CASA en Inicio y en el Calendario)
   const casaMarca = () => `<span class="casa-m" role="img" aria-label="En casa" title="En casa">${ESTRELLA}</span>`;
+  // «en casa» = se juega en nuestra pista (lo decide la agenda con la pista de la FMP y ajustes.json → pistas_casa), no
+  // «somos el local del calendario»: a veces la FMP nos pone de locales en la pista del rival. Sin agenda, lo del calendario.
+  // c.casa sigue diciendo quién es el local (el orden de los nombres y del marcador).
+  function enCasaDe(eqId, c) { const ag = AGE && AGE.partidos.find(m => m.eq === eqId && m.j === c.j && m.fecha === c.fecha); return ag ? !!ag.casa : !!c.casa; }
+  // sobre qué escudo va la estrella: el nuestro (en un derbi, el del local)
+  const ladoCasa = (local, vis) => (ours(local) ? local : ours(vis) ? vis : null);
   // ── en casa · ven a vernos: los días que jugamos en casa en ese fin de semana, con todos los partidos de la pista ──
   function casaHtml(F) {
     if (!AGE || !F.lista.length) return '';
     const fechas = new Set(F.lista.filter(m => m.st === 'por').map(m => m.fecha));
-    return AGE.dias.filter(d => d.casa && fechas.has(d.fecha)).map(d => {
-      const vis = {}, filas = [];
+    // «Fuera · ven a animarnos»: dos o más partidos nuestros el mismo día en la misma pista que no es la nuestra. Sin estrella
+    // ni fondo rojo (no es en casa), solo con los nuestros y con «Cómo llegar».
+    return AGE.dias.filter(d => (d.casa || d.fuera) && fechas.has(d.fecha)).map(d => {
+      const fuera = !d.casa, vis = {}, filas = [];
       d.nuestros.map(i => AGE.partidos[i]).filter(Boolean).forEach(q => { const k = q.local + q.visitante + q.hora; if (vis[k]) return; vis[k] = 1;
         // en la cantera los dos equipos se llaman «MADRIDPATINA»: el nombre sale de la categoría
         const largo = n => (n === 'MADRIDPATINA' ? 'MP ' + (q.eq === 'AL' ? 'Alevín' : 'Infantil') : n), cortoN = n => (n === 'MADRIDPATINA' ? largo(n) : abr(n));
         const db = ours(q.local) && ours(q.visitante), usL = ours(q.local), us = usL ? q.local : q.visitante, th = usL ? q.visitante : q.local;
         filas.push({ hora: q.hora || '—', liga: (db ? 'Derbi · ' : '') + q.liga, nuestro: true, derbi: db, us: largo(us), them: db ? largo(th) : th, quien: db ? cortoN(us) + ' y ' + cortoN(th) : cortoN(us) }); });
-      d.otros.filter(o => o.visitante !== 'DESCANSO').forEach(o => filas.push({ hora: o.hora || '—', liga: o.liga, nuestro: false, us: o.local, them: o.visitante }));
+      if (!fuera) d.otros.filter(o => o.visitante !== 'DESCANSO').forEach(o => filas.push({ hora: o.hora || '—', liga: o.liga, nuestro: false, us: o.local, them: o.visitante }));
       filas.sort((a, b) => a.hora.localeCompare(b.hora));
       const ns = filas.filter(x => x.nuestro);
       // todos los nuestros del día en esa pista: «Ven a las 16:15 y quédate: a las 17:45 juega MP C y a las 19:15, MP D.»
       const luego = ns.slice(1).map((x, i) => i ? `a las ${x.hora}, ${x.quien}` : `a las ${x.hora} ${x.derbi ? 'juegan' : 'juega'} ${x.quien}`);
       const frase = ns.length > 1 ? `Ven a las ${ns[0].hora} y quédate: ${luego.length > 1 ? luego.slice(0, -1).join(', ') + ' y ' + luego[luego.length - 1] : luego[0]}.` : `Ven a vernos a las ${(ns[0] || filas[0]).hora}.`;
-      return `<section class="vernos">
-        <div class="casa-cab"><span class="etq">En casa · ven a vernos</span><div class="casa-tit"><span class="h2">${esc(fdLarga(d.fecha).toUpperCase())}</span><span class="casa-pista">${esc(d.pista || '')}</span></div></div>
+      return `<section class="vernos${fuera ? ' fuera' : ''}">
+        <div class="casa-cab"><span class="etq">${fuera ? 'Fuera · ven a animarnos' : 'En casa · ven a vernos'}</span><div class="casa-tit"><span class="h2">${esc(fdLarga(d.fecha).toUpperCase())}</span><span class="casa-pista">${esc(d.pista || '')}</span></div></div>
         <div class="casa-linea" style="--n:${filas.length}">${filas.map(t => `<div class="casa-t${t.nuestro ? ' mp' : ''}">
-          <span class="casa-h">${esc(t.hora)}</span><span class="casa-estr">${ESTRELLA}</span>
+          <span class="casa-h">${esc(t.hora)}</span><span class="casa-estr">${fuera ? '<i class="casa-pto"></i>' : ESTRELLA}</span>
           <span class="casa-us">${esc(t.us)}</span><span class="casa-vs"><span class="${t.derbi ? 'chip derbi' : 'vs'}">${t.derbi ? 'DERBI' : 'vs'}</span><span>${esc(t.them)}</span></span><span class="casa-liga">${esc(t.liga)}</span></div>`).join('')}</div>
-        <div class="casa-frase">${esc(frase)}</div></section>`;
+        <div class="casa-frase">${esc(frase)}${fuera && d.mapa ? ` <a class="casa-ir" href="${esc(d.mapa)}" target="_blank" rel="noopener">Cómo llegar →</a>` : ''}</div></section>`;
     }).join('');
   }
   const fdLarga = s => { const [y, m, d] = s.split('-').map(Number); return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(y, m - 1, d).getDay()] + ' ' + d + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][m - 1]; };
@@ -720,9 +728,9 @@
   /* ── Equipo (#/equipo/<id> · rediseño, fase 4): Resumen · Partidos · Cómo juega · Plantilla · Historial ── */
   let EQ_PEDIDO = false;
   function vEquipo2(id) {
-    if (!EQ_PEDIDO && (!ANA || !MAPA || !PRON)) {
+    if (!EQ_PEDIDO && (!ANA || !MAPA || !PRON || !AGE)) {
       EQ_PEDIDO = true; const h = location.hash;
-      Promise.all([cargarAnalisis(), cargarMapa(), cargarPron()]).then(() => { if (location.hash === h) render(); });
+      Promise.all([cargarAnalisis(), cargarMapa(), cargarPron(), cargarAgenda()]).then(() => { if (location.hash === h) render(); });
       return '<div class="carga" role="status" aria-label="Cargando"><div class="sk" style="height:120px;margin-top:24px"></div><div class="carga-tarjetas"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>';
     }
     const e = A.equipos.find(x => x.id === id) || A.equipos[0]; S.eq = e.id;
@@ -738,14 +746,16 @@
     const T = pestanas('equipo', [['resumen', 'Resumen'], ['partidos', 'Partidos'], ['juega', 'Cómo juega'], ['plantilla', 'Plantilla'], ['hist', 'Historial']], 'resumen');
 
     // Resumen: próximo partido, últimos resultados y jugadores clave
-    const prox = e.cal.find(c => !c.resultado && !c.descanso && c.fecha && c.fecha >= hoy);
+    // el más cercano por fecha, no por jornada: una jornada aplazada (J4 del Alevín, al 13 de marzo) no es la próxima
+    const prox = e.cal.filter(c => !c.resultado && !c.descanso && c.fecha && c.fecha >= hoy).sort((a, b) => (a.fecha + (a.hora || '99:99')).localeCompare(b.fecha + (b.hora || '99:99')))[0];
     let proxH = '<div class="tarjeta"><div class="etq">Próximo partido</div><div class="pv-nota" style="margin-top:8px">No quedan partidos en el calendario.</div></div>';
     if (prox) { const local = prox.casa ? e.nombre : prox.rival, vis = prox.casa ? prox.rival : e.nombre, x = { fecha: prox.fecha, hora: prox.hora, ts: tsDe(prox.fecha, prox.hora || '23:59') }, [fa] = faltaTxt(x);
       const rivalT = prox.derbi ? etqEq(prox.rival, e.ligaId) : prox.rival;
-      proxH = `<a class="tarjeta eq-prox" href="${hPar(e.ligaId, prox.j, local, vis)}"><div class="eq-prox-c"><span class="etq">Próximo partido</span>${prox.derbi ? '<span class="chip derbi">DERBI</span>' : prox.casa ? '<span class="chip casa">EN CASA</span>' : ''}</div>
-        <div class="eq-prox-r">${escudo(prox.rival, 48)}<div><span class="eq-prox-vs">${prox.casa ? 'EN CASA CONTRA' : 'FUERA, EN CASA DE'} · J${prox.j}</span><b>${esc(rivalT)}</b></div></div>
+      const pc = enCasaDe(e.id, prox);
+      proxH = `<a class="tarjeta eq-prox" href="${hPar(e.ligaId, prox.j, local, vis)}"><div class="eq-prox-c"><span class="etq">Próximo partido</span>${prox.derbi ? '<span class="chip derbi">DERBI</span>' : pc ? '<span class="chip casa">EN CASA</span>' : ''}</div>
+        <div class="eq-prox-r">${escudo(prox.rival, 48)}<div><span class="eq-prox-vs">${pc ? 'EN CASA CONTRA' : 'FUERA, EN CASA DE'} · J${prox.j}</span><b>${esc(rivalT)}</b></div></div>
         <div class="eq-prox-p"><div><b class="cifra">${esc(fd(prox.fecha))} · ${esc(prox.hora || 'hora por fijar')}</b><span>${prox.hora ? 'Empieza en <span data-falta="' + x.ts + '">' + fa + '</span>' : 'La FMP aún no ha fijado la hora'}</span></div><span class="ir">Previa</span></div></a>`; }
-    const ult = res.slice(-5).map(x => `<a class="eq-ult ${x.r.toLowerCase()}" href="${hM(x.c.mid)}" title="${esc(x.c.rival + ' · J' + x.c.j + ' · ' + fd(x.c.fecha))}">${escudo(x.c.rival, 0, 'eq-ult-e')}<b class="cifra">${x.nos}${x.pen && x.r === 'V' ? '<span class="b-pen">B</span>' : ''}–${x.ell}${x.pen && x.r === 'D' ? '<span class="b-pen">B</span>' : ''}</b><span>J${x.c.j} · ${x.c.casa ? 'CASA' : 'FUERA'}</span></a>`).join('');
+    const ult = res.slice(-5).map(x => `<a class="eq-ult ${x.r.toLowerCase()}" href="${hM(x.c.mid)}" title="${esc(x.c.rival + ' · J' + x.c.j + ' · ' + fd(x.c.fecha))}">${escudo(x.c.rival, 0, 'eq-ult-e')}<b class="cifra">${x.nos}${x.pen && x.r === 'V' ? '<span class="b-pen">B</span>' : ''}–${x.ell}${x.pen && x.r === 'D' ? '<span class="b-pen">B</span>' : ''}</b><span>J${x.c.j} · ${enCasaDe(e.id, x.c) ? 'CASA' : 'FUERA'}</span></a>`).join('');
     // jugadores clave: los 4 de la plantilla con más puntos (goles + asistencias) con este equipo esta temporada, sin porteros;
     // empate: más goles y luego menos partidos. Se recalcula con cada acta. Antes de que nadie marque, los de la temporada pasada
     const midsE = new Set(e.cal.map(c => c.mid).filter(Boolean)), tPrev = (+A.temporada.slice(0, 4) - 1) + '/' + A.temporada.slice(2, 4);
@@ -773,7 +783,7 @@
     // Partidos: una baldosa por jornada (descansos incluidos)
     const tiles = e.cal.map(c => { if (c.descanso) return `<div class="eq-t desc"><span class="eq-t-j">J${c.j}</span><span class="eq-t-desc">DESCANSA</span></div>`;
       const x = res.find(y => y.c === c), local = c.casa ? e.nombre : c.rival, vis = c.casa ? c.rival : e.nombre;
-      const P = !x && !c.derbi ? pronDe(e.ligaId, c.j, local, vis) : null, tag = c.derbi ? '<span class="eq-t-tag d">DERBI</span>' : c.casa ? '<span class="eq-t-tag">EN CASA</span>' : '';
+      const P = !x && !c.derbi ? pronDe(e.ligaId, c.j, local, vis) : null, tag = c.derbi ? '<span class="eq-t-tag d">DERBI</span>' : enCasaDe(e.id, c) ? '<span class="eq-t-tag">EN CASA</span>' : '';
       const cuerpo = x ? `<b class="cifra">${x.nos}${x.pen && x.r === 'V' ? '<span class="b-pen">B</span>' : ''}–${x.ell}${x.pen && x.r === 'D' ? '<span class="b-pen">B</span>' : ''}</b>` : `<b class="cifra pend">${esc(c.hora || '—')}</b>`;
       const href = x ? hM(c.mid) : c.fecha ? hPar(e.ligaId, c.j, local, vis) : null;
       return `<${href ? `a href="${href}"` : 'div'} class="eq-t${x ? ' ' + x.r.toLowerCase() : ' fut'}"><span class="eq-t-j">J${c.j}</span>${tag}<span class="eq-t-r">${esc(c.derbi ? etqEq(c.rival, e.ligaId) : c.rival)}</span>
@@ -2213,7 +2223,7 @@
     const h2h = (e.h2h || []).find(h => h.rival === nx.rival);
     const pel = MAPA && MAPA.ligas[e.ligaId] ? MAPA.ligas[e.ligaId].jug.filter(r => r.eq === nx.rival && r.pj >= 3 && r.x != null).sort((p, q) => q.x - p.x).slice(0, 3) : [];
     return `${lab('PRÓXIMO RIVAL · ' + esc(nx.rival), 'margin:28px 0 6px')}
-      <div class="card an-c" style="max-width:760px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">${disc(crest(nx.rival), 40)}<div><div style="font-weight:700;font-size:16px">${esc(fd(nx.fecha))}${nx.hora ? ' · ' + esc(nx.hora) : ''} · ${nx.casa ? 'en casa' : 'fuera'}</div>
+      <div class="card an-c" style="max-width:760px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">${disc(crest(nx.rival), 40)}<div><div style="font-weight:700;font-size:16px">${esc(fd(nx.fecha))}${nx.hora ? ' · ' + esc(nx.hora) : ''} · ${enCasaDe(e.id, nx) ? 'en casa' : 'fuera'}</div>
         <div style="font-size:13px;color:#A6A6AD">${alc === 'temp' ? 'Números de esta temporada' : 'Números de ' + tempAnt() + ' (esta temporada aún llevan pocos partidos)'}${h2h ? ` · historial contra ellos: ${h2h.v}-${h2h.e}-${h2h.d}` : ''}</div></div></div>
         <div class="an-cmp cab"><b>${esc(mpAbr(e.nombre))}</b><span></span><b>${esc(abr(nx.rival))}</b></div>
         ${fila('Goles a favor por partido', z => n(z.gf / z.pj), mas)}${fila('Goles en contra por partido', z => n(z.gc / z.pj), menos)}
@@ -2336,7 +2346,7 @@
     else if (derbi && !jugado) chips.push('<span class="chip derbi">DERBI</span>');
     // igual que los próximos partidos de Inicio; en casa, la estrella sobre nuestro escudo
     const enCasa = p.casa && !jugado && !pend;
-    const lado = n => `${enCasa && n === p.local && ours(n) ? escudoCasa(n, 28) : escudo(n, 28)}<span class="ff-n${ours(n) && !jugado ? ' mp' : ''}">${esc(p.lid ? etqEq(n, p.lid, true) : abr(n))}</span>`;
+    const lado = n => `${enCasa && n === ladoCasa(p.local, p.visitante) ? escudoCasa(n, 28) : escudo(n, 28)}<span class="ff-n${ours(n) && !jugado ? ' mp' : ''}">${esc(p.lid ? etqEq(n, p.lid, true) : abr(n))}</span>`;
     const hora = p.horaAnt && !yaJugado ? `<s>${esc(p.horaAnt)}</s> <b class="cambio">${esc(p.hora || 'hora por fijar')}</b>` : esc(p.hora || 'hora por fijar');
     const donde = [esc(p.liga), p.pista ? esc(pistaCal(p.pista)) : ''].filter(Boolean).join(' · ');
     const P = derbi || jugado || pend || ya ? null : pronDe(p.lid, p.j, p.local, p.visitante);
