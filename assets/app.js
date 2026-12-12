@@ -4019,7 +4019,7 @@
       if (e.target.closest('[data-cierra]')) return cerrarIntro();
       if (e.target.closest('[data-cambios-abre]')) return el.classList.add('ver-cambios');   // los cambios, en el sitio de la lista
       if (e.target.closest('[data-cambios-vuelve]')) return el.classList.remove('ver-cambios');
-      const f = e.target.closest('.fila[data-href], .iv-cb[data-href]');   // terminado → su resumen; en juego → su directo
+      const f = e.target.closest('.fila[data-href]');   // terminado → su resumen; en juego → su directo
       if (f) { const h = f.dataset.href; cerrarIntro(); location.hash = h; }
     });
     let y0 = null;   // deslizar hacia arriba (en el ordenador, la rueda hacia abajo)
@@ -4041,24 +4041,33 @@
   // «Cambios recientes»: partidos que ya tenían fecha y hora (confirmados) y la FMP les ha cambiado la fecha o la hora en las
   // últimas 3 semanas (agenda.py → «cambio»), sean de este fin de semana o no. Los que solo tenían fecha no cuentan: era
   // provisional. Debajo de la lista (como mucho 5; el resto, en el Calendario). Si no cabe sin tapar partidos, en una línea
-  // («3 cambios recientes… Ver») que los enseña en el sitio de la lista, con «Volver a los partidos».
+  // («3 cambios de día u hora · Ver») que los enseña en el sitio de la lista, con «Volver a los partidos».
   function cambiosIntro() {
     if (!introEl) return;
     if (!AGE) { cargarAgenda().then(cambiosIntro); return; }
     const caja = introEl.querySelector('[data-cambios]'); if (!caja) return;
-    const vis = {}, cs = AGE.partidos.filter(m => m.cambio && m.fecha && m.fecha >= hoyISO() && m.gl == null)
+    const ahoraMs = Date.now(), vis = {}, cs = AGE.partidos.filter(m => m.cambio && m.fecha && m.gl == null && tsDe(m.fecha, m.hora || '23:59') > ahoraMs)   // solo los que no han empezado
       .filter(m => { const k = m.liga + m.local + m.visitante + m.fecha; return vis[k] ? false : (vis[k] = 1); })
       .sort((a, b) => (a.fecha + (a.hora || '99')).localeCompare(b.fecha + (b.hora || '99')));
     if (!cs.length) return;
-    const nos = m => (ours(m.local) && ours(m.visitante) ? 'MP ' + m.eq : eqCorto(m)), riv = m => (ours(m.local) && ours(m.visitante) ? 'derbi' : 'vs ' + abr(m.rival));
+    // con el mismo formato que la lista de partidos: escudos y nombres (el local primero), el día debajo y, en vez de la
+    // cuenta atrás, dos casillas: ANTES (gris) y AHORA (ámbar). Si cambia el día, las casillas llevan el día; si no, la hora
+    const nom = (m, n) => (!ours(n) ? abr(n) : n === 'MADRIDPATINA' ? eqCorto(m) : 'MP ' + n.split(' ').pop());
+    const escI = n => `<span class="esc"${crest(n) ? ` style="background-image:url('${esc(crest(n))}')"` : ''}></span>`;
+    const diaC = f => { const [, mm, d] = f.split('-').map(Number); return d + ' ' + MES[mm - 1]; };
     const fila = m => {
-      const a = m.cambio, misma = a.fecha === m.fecha, nueva = m.hora || 'hora por fijar', lid = (A.ligas.find(l => l.corto === m.liga) || {}).id;
-      const que = misma ? `${esc(fd(m.fecha))} · <s>${esc(a.hora)}</s> → <b>${esc(nueva)}</b>` : `<s>${esc(fd(a.fecha))} · ${esc(a.hora)}</s> → <b>${esc(fd(m.fecha))} · ${esc(nueva)}</b>`;
-      return `<div class="iv-cb"${lid ? ` data-href="${esc(hPar(lid, m.j, m.local, m.visitante))}"` : ''}><span class="iv-cb-q"><b class="mp">${esc(nos(m))}</b> ${esc(riv(m))}</span><span class="iv-cb-c">${que}</span></div>`;
+      const a = m.cambio, misma = a.fecha === m.fecha, lid = (A.ligas.find(l => l.corto === m.liga) || {}).id;
+      const antes = misma ? a.hora : diaC(a.fecha), ahora = misma ? (m.hora || '--:--') : diaC(m.fecha);
+      const cuando = misma ? fd(m.fecha) + ' · cambio de hora' : 'cambio de día · ' + (m.hora ? 'a las ' + m.hora : 'hora por fijar');
+      const caja = (t, cls, lab) => `<div class="bloque"><div class="num ${cls}${misma ? '' : ' dia'}"><div>${esc(t)}</div></div><span>${lab}</span></div>`;
+      return `<div class="fila"${lid ? ` data-href="${esc(hPar(lid, m.j, m.local, m.visitante))}"` : ''}>
+        <div class="eq"><div class="vs-t">${escI(m.local)}<b${ours(m.local) ? ' class="mp"' : ''}>${esc(nom(m, m.local))}</b><i>vs</i><b${ours(m.visitante) ? ' class="mp"' : ''}>${esc(nom(m, m.visitante))}</b>${escI(m.visitante)}</div><div class="cuando">${esc(cuando)}</div></div>
+        <div class="cifras">${caja(antes, 'antes', 'ANTES')}${caja(ahora, 'ahora', 'AHORA')}</div></div>`;
     };
-    const n = cs.length, txt = n === 1 ? '1 cambio reciente de fecha y hora' : n + ' cambios recientes de fecha y hora';
-    caja.innerHTML = `<button type="button" class="iv-cb-abre" data-cambios-abre><span>${txt}</span><b>Ver</b></button>
-      <span class="etq">Cambios recientes de fecha y hora</span>${cs.slice(0, 5).map(fila).join('')}${n > 5 ? `<a class="iv-cb-mas" href="#/calendario" data-cierra>y ${n - 5} más en el Calendario →</a>` : ''}
+    const n = cs.length, txt = n === 1 ? '1 cambio de día u hora' : n + ' cambios de día u hora';
+    caja.innerHTML = `<button type="button" class="iv-cb-abre" data-cambios-abre><i></i><span>${txt}</span><b>Ver</b></button>
+      <div class="iv-cb-tit"><span class="etq">Han cambiado de día u hora</span></div>
+      <div class="cajacb">${cs.slice(0, 5).map(fila).join('')}</div>${n > 5 ? `<a class="iv-cb-mas" href="#/calendario" data-cierra>y ${n - 5} más en el Calendario →</a>` : ''}
       <button type="button" class="iv-cb-vuelve" data-cambios-vuelve>‹ Volver a los partidos</button>`;
     caja.hidden = false;
     // si con el bloque entero los partidos ya no caben (la ventana no se desplaza), queda en una línea que lo abre en su sitio

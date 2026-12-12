@@ -2721,30 +2721,29 @@ a.pre-l:hover { color: #FFFFFF; background: #18181B; }
 .intro .cuando.envivo { display: flex; align-items: center; gap: 6px; }
 .intro .cuando.envivo i { width: 7px; height: 7px; border-radius: 50%; background: #D3202A; animation: mpPulse 1.6s infinite; }
 .intro .cifras { display: flex; gap: 6px; }
-/* cambios recientes de fecha y hora (partidos ya confirmados), debajo de la lista */
-.intro .iv-cambios { width: 100%; max-width: 343px; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(42,36,16,.94); border: 1px solid #5C4A12; }
+/* cambios de día u hora (partidos ya confirmados): debajo de la lista y con su mismo formato; ANTES en gris, AHORA en ámbar */
+.intro .iv-cambios { width: 100%; max-width: 343px; display: flex; flex-direction: column; gap: 8px; }
 .intro .iv-cambios[hidden] { display: none; }
-.intro .iv-cambios .etq { color: #FFB347; font-size: 12px; }
-.intro .iv-cb { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 13px; font-weight: 600; color: #C9C9CE; }
-.intro .iv-cb[data-href] { cursor: pointer; }
-.intro .iv-cb-q { white-space: nowrap; }
-.intro .iv-cb-q b.mp { color: #FF6B63; font-weight: 800; }
-.intro .iv-cb-c { white-space: nowrap; text-transform: uppercase; }
-.intro .iv-cb-c s { color: #8A8A8F; }
-.intro .iv-cb-c b { color: #FFB347; font-weight: 800; }
-.intro .iv-cb-mas { font-size: 13px; font-weight: 700; }
-.intro .iv-cb-abre, .intro .iv-cb-vuelve { display: none; border: 0; background: none; padding: 0; }
-.intro .iv-cambios.plegado { padding: 0; }
-.intro .iv-cambios.plegado .etq, .intro .iv-cambios.plegado .iv-cb, .intro .iv-cambios.plegado .iv-cb-mas { display: none; }
-.intro .iv-cambios.plegado .iv-cb-abre { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #FFB347; text-align: left; text-transform: uppercase; letter-spacing: .04em; }
+.intro .iv-cb-tit { text-align: center; }
+.intro .iv-cb-tit .etq { color: #FFB347; font-size: 12px; }
+.intro .cajacb { background: rgba(24,24,27,.94); border: 1px solid #26262A; border-radius: 12px; overflow: hidden; }
+.intro .num.antes { color: #8A8A8F; }
+.intro .num.ahora { background: #FFB347; color: #0D0D0E; }
+.intro .num.antes::after, .intro .num.ahora::after { display: none; }
+.intro .num.dia { font-size: 18px; line-height: 1.35; }   /* «14 NOV»: más estrecho que una hora */
+.intro .cajacb .cuando { overflow: hidden; text-overflow: ellipsis; }
+.intro .iv-cb-mas { font-size: 13px; font-weight: 700; text-align: center; }
+.intro .iv-cb-abre, .intro .iv-cb-vuelve { display: none; font: inherit; color: inherit; cursor: pointer; }
+.intro .iv-cambios.plegado > * { display: none; }
+.intro .iv-cambios.plegado > .iv-cb-abre { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; background: rgba(24,24,27,.94); border: 1px solid #26262A; font-size: 13px; font-weight: 700; color: #F4F4F5; text-align: left; text-transform: uppercase; letter-spacing: .04em; }
+.intro .iv-cb-abre i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #FFB347; }
+.intro .iv-cb-abre span { flex: 1; }
 .intro .iv-cb-abre b { flex: none; padding: 3px 10px; border-radius: 999px; background: #FFB347; color: #0D0D0E; font-weight: 800; }
-.intro.ver-cambios .caja { display: none; }
-.intro.ver-cambios .iv-cambios.plegado { padding: 10px 12px; }
-.intro.ver-cambios .iv-cambios.plegado .iv-cb-abre { display: none; }
-.intro.ver-cambios .iv-cambios.plegado .etq { display: block; }
-.intro.ver-cambios .iv-cambios.plegado .iv-cb { display: flex; }
-.intro.ver-cambios .iv-cambios.plegado .iv-cb-mas { display: block; }
-.intro.ver-cambios .iv-cb-vuelve { display: block; align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 700; color: #F4F4F5; }
+.intro.ver-cambios .caja, .intro.ver-cambios .iv-tit { display: none; }
+.intro.ver-cambios .iv-cambios.plegado > .iv-cb-tit, .intro.ver-cambios .iv-cambios.plegado > .cajacb, .intro.ver-cambios .iv-cambios.plegado > .iv-cb-mas { display: block; }
+.intro.ver-cambios .iv-cambios.plegado > .iv-cb-abre { display: none; }
+.intro.ver-cambios .iv-cambios > .iv-cb-tit .etq { font-size: 14px; }
+.intro.ver-cambios .iv-cambios > .iv-cb-vuelve { display: block; align-self: center; border: 0; background: none; padding: 6px; font-size: 14px; font-weight: 700; color: #F4F4F5; }
 .intro .bloque { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .intro .num { position: relative; overflow: hidden; min-width: 36px; padding: 0 4px; border-radius: 6px; background: #26262A; text-align: center;
   font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 24px; line-height: 1.05; font-variant-numeric: tabular-nums; }
@@ -2776,6 +2775,7 @@ a.pre-l:hover { color: #FFFFFF; background: #18181B; }
   .intro .fila.con-derbi { grid-template-columns: 22px minmax(0, 1fr) auto; }
   .intro .vs-t .esc { width: 36px; height: 36px; } .intro .vs-t b, .intro .vs-t i { font-size: 22px; }
   .intro .num { font-size: 40px; min-width: 58px; }
+  .intro .num.dia { font-size: 28px; line-height: 1.5; }
   .intro .gcapa b { font-size: 48px; } .intro .gcapa span { font-size: 22px; }
   .intro .iv-entrar { width: auto; padding: 0 32px; }
   .intro .iv-m { display: none; } .intro .iv-d { display: inline; }
