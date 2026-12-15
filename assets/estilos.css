@@ -2705,6 +2705,9 @@ a.pre-l:hover { color: #FFFFFF; background: #18181B; }
 .intro .caja { width: 100%; max-width: 343px; background: rgba(24,24,27,.94); border: 1px solid #26262A; border-radius: 12px; overflow: hidden; }
 .intro .fila { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border-top: 1px solid #26262A; }
 .intro .fila:first-child { border-top: 0; }
+.intro .fila[hidden] { display: none; }
+/* lo que no cabe en pantallas bajas: «y N partidos más en el Calendario →», como última línea de la lista */
+.intro .iv-mas { display: block; padding: 9px 12px; border-top: 1px solid #26262A; font-size: 13px; font-weight: 700; text-align: center; }
 .intro .fila.con-derbi { grid-template-columns: 18px minmax(0, 1fr) auto; }
 .intro .fila[data-href] { cursor: pointer; transition: background .15s ease-out; }
 .intro .fila[data-href]:hover { background: rgba(38,38,42,.97); }
@@ -2785,6 +2788,37 @@ a.pre-l:hover { color: #FFFFFF; background: #18181B; }
   .intro .iv-centro { gap: 12px; }
   .intro .fila { padding-top: 5px; padding-bottom: 5px; }
   .intro .iv-pie { gap: 4px; padding-top: 8px; }
+}
+/* aún más bajas (móviles pequeños con la barra del navegador, por debajo del iPhone 13; portátiles de 1366×768): todo más
+   compacto para que quepan los 6 partidos de un fin de semana completo; lo que siga sin caber lo resume ajustarIntro() */
+@media (max-height: 660px), (max-height: 700px) and (min-width: 721px) {
+  .intro .iv { padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .intro .iv-centro { gap: 8px; }
+  .intro .iv-tit { gap: 2px; }
+  .intro .iv-tit .h1 { font-size: 32px; }
+  .intro .iv-tit .iv-aviso { margin-bottom: 2px; padding: 3px 10px; font-size: 12px; }
+  .intro .fila { padding: 4px 10px; gap: 8px; }
+  .intro .eq { gap: 3px; }
+  .intro .vs-t { gap: 6px; }
+  .intro .vs-t .esc { width: 22px; height: 22px; }
+  .intro .vs-t b, .intro .vs-t i { font-size: 16px; }
+  .intro .cuando { font-size: 12px; }
+  .intro .cifras { gap: 5px; }
+  .intro .bloque { gap: 2px; }
+  .intro .bloque > span { font-size: 11px; }
+  .intro .num { font-size: 20px; min-width: 30px; }
+  .intro .num.dia { font-size: 15px; line-height: 1.4; }
+  .intro .iv-mas { padding: 7px 12px; }
+  .intro .iv-pie { gap: 2px; padding-top: 6px; }
+}
+@media (max-height: 700px) and (min-width: 721px) {
+  .intro .iv { padding-top: 16px; padding-bottom: 16px; }
+  .intro .iv-tit .h1 { font-size: 44px; }
+  .intro .fila { padding: 6px 12px; gap: 10px; }
+  .intro .vs-t .esc { width: 30px; height: 30px; }
+  .intro .vs-t b, .intro .vs-t i { font-size: 19px; }
+  .intro .num { font-size: 32px; min-width: 48px; }
+  .intro .num.dia { font-size: 23px; line-height: 1.45; }
 }
 
 /* ── Gol en el directo (rediseño, fase 6): banda que cruza el centro en 1,6 s; el marcador sigue visible ── */

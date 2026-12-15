@@ -3983,6 +3983,7 @@
       const caja = introEl.querySelector('.caja');
       caja.innerHTML = ps.map(filaIntro).join('');
       const t = introEl.querySelector('.iv-tit'); if (t) t.innerHTML = titIntro(ps);
+      ajustarIntro();
     }
     LIVE.nuevos.slice(IN.visto).forEach(({ idp, ev }) => { if (ev.tipo === 'GOL' && IN.mostrado[idp]) { IN.pend[idp] = (IN.pend[idp] || 0) + 1; IN.cola({ idp, e: ev }); } });
     IN.visto = LIVE.nuevos.length;
@@ -4013,12 +4014,14 @@
       <div class="iv-pie"><button class="btn p iv-entrar" type="button" data-cierra>Entrar</button><span class="iv-m">o desliza hacia arriba</span><span class="iv-d">o pulsa Esc</span></div></div>`;
     document.body.appendChild(el);
     cambiosIntro();
+    ajustarIntro();
+    addEventListener('resize', ajustarIntro);   // al girar el móvil
     document.documentElement.style.overflow = 'hidden';
     el.focus({ preventScroll: true });
     el.addEventListener('click', e => {
       if (e.target.closest('[data-cierra]')) return cerrarIntro();
       if (e.target.closest('[data-cambios-abre]')) return el.classList.add('ver-cambios');   // los cambios, en el sitio de la lista
-      if (e.target.closest('[data-cambios-vuelve]')) return el.classList.remove('ver-cambios');
+      if (e.target.closest('[data-cambios-vuelve]')) { el.classList.remove('ver-cambios'); return ajustarIntro(); }
       const f = e.target.closest('.fila[data-href]');   // terminado → su resumen; en juego → su directo
       if (f) { const h = f.dataset.href; cerrarIntro(); location.hash = h; }
     });
@@ -4070,9 +4073,30 @@
       <div class="cajacb">${cs.slice(0, 5).map(fila).join('')}</div>${n > 5 ? `<a class="iv-cb-mas" href="#/calendario" data-cierra>y ${n - 5} más en el Calendario →</a>` : ''}
       <button type="button" class="iv-cb-vuelve" data-cambios-vuelve>‹ Volver a los partidos</button>`;
     caja.hidden = false;
-    // si con el bloque entero los partidos ya no caben (la ventana no se desplaza), queda en una línea que lo abre en su sitio
-    const lista = introEl.querySelector('.caja');
-    caja.classList.toggle('plegado', lista.scrollHeight > lista.clientHeight + 2);
+    ajustarIntro();
+  }
+  // la ventana no se desplaza: lo que no cabe no se corta a ciegas. Primero, si con el bloque de cambios entero los partidos ya
+  // no caben, queda en una línea que lo abre en su sitio. Si aun así no caben (móviles pequeños, portátiles con poca altura),
+  // se quitan los ya terminados (los más antiguos primero) y luego los últimos por jugar, y al final de la lista queda
+  // «y N partidos más en el Calendario →». Se repite al girar el móvil y al repintar la lista con el directo
+  function ajustarIntro() {
+    if (!introEl || introEl.classList.contains('ver-cambios')) return;   // con los cambios abiertos la lista no se ve
+    const lista = introEl.querySelector('.caja'), cb = introEl.querySelector('[data-cambios]');
+    const desborda = () => lista.scrollHeight > lista.clientHeight + 2;
+    lista.querySelectorAll(':scope > .fila[hidden]').forEach(f => { f.hidden = false; });
+    const previo = lista.querySelector('.iv-mas'); if (previo) previo.remove();
+    if (cb && !cb.hidden) { cb.classList.remove('plegado'); cb.classList.toggle('plegado', desborda()); }
+    if (!desborda()) return;
+    const filas = [...lista.querySelectorAll(':scope > .fila')];
+    const orden = [...filas.filter(f => f.hasAttribute('data-fin')), ...filas.filter(f => !f.hasAttribute('data-fin')).reverse()];
+    const mas = document.createElement('a');
+    mas.className = 'iv-mas'; mas.href = '#/calendario'; mas.setAttribute('data-cierra', '');
+    mas.textContent = 'y 9 partidos más en el Calendario →';   // provisional: con su alto se mide lo que cabe
+    lista.appendChild(mas);
+    let n = 0;
+    for (const f of orden) { if (!desborda() || filas.length - n <= 1) break; f.hidden = true; n++; }
+    if (!n) { mas.remove(); return; }
+    mas.textContent = `y ${n} partido${n === 1 ? '' : 's'} más en el Calendario →`;
   }
   // nuestro equipo en una línea corta: «MP D», «MP AL» / «MP IN» (en la FMP la cantera se llama solo «MADRIDPATINA»)
   const eqCorto = m => { const e = A.equipos.find(x => x.id === m.eq); return e ? 'MP ' + letraOf(e) : 'MP'; };
@@ -4082,6 +4106,7 @@
     const el = introEl; introEl = null;
     clearTimeout(introReloj);
     document.removeEventListener('keydown', teclaIntro);
+    removeEventListener('resize', ajustarIntro);
     document.documentElement.style.overflow = '';
     el.classList.add('cierra');   // fundido de 300 ms y queda la web debajo
     if (animarAlCerrar) { animarAlCerrar = false; animar(view); }
