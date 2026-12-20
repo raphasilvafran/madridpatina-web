@@ -2916,6 +2916,11 @@
       f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = r.top + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 1100); }
     apiPost('reaccion', { idp: REAC.idp, e: k, d: DISP }).then(d => { if (d && d.reacciones) { REAC.datos = d; pintarReac(); } }); });
 
+  // ── tiros grabados por el vigía (antes de que el proceso semanal los publique en data/tiros.json) ──
+  // (se borraron sin querer el 1/11 al quitar la votación: la pestaña de tiros, el resumen y el directo daban error)
+  const TIR_VIVO = {}, VIGIA_DESDE = '2026-10-23';   // el vigía en internet graba desde ese día
+  const tirosApi = idp => (idp in TIR_VIVO ? Promise.resolve(TIR_VIVO[idp]) : apiGet('tiros?idp=' + encodeURIComponent(idp)).then(d => (TIR_VIVO[idp] = d && d.s ? d : null)));
+
   /* ── Banquillo (#/banquillo/{idp}): el delegado apunta quién está en pista en cada gol, con líneas preparadas para ir rápido.
      Se guarda en el servicio con el PIN del banquillo; si no hay servicio, se queda en este móvil. ── */
   const BQ = { idp: null, S: null, sel: {}, guardado: {}, editar: null, msg: '' };
