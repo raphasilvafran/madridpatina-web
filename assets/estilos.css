@@ -3840,3 +3840,76 @@ html.galv-abierta { overflow: hidden; }
 a.ol-j:hover .ol-t > b { text-decoration: underline; }
 .ol-eq + .ol-eq { margin-top: 10px; }
 .ol-eq .dest { margin-bottom: 4px; }
+
+/* Primera vuelta (#/liga/{id}/ida): lo que ha pasado en la ida y lo que puede pasar en la vuelta */
+.lg-arch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 721px) { .lg-arch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.archivo.vu-arch { background: #2A1416; border-color: #5A2A2E; }
+.archivo.vu-arch:hover { background: #331719; }
+.archivo.vu-arch .etq { color: #FF6B63; }
+.archivo.vu-arch .ir::after { background-color: #FF6B63; }
+.vu { display: flex; flex-direction: column; gap: 32px; padding-top: 20px; }
+.vu-hero { display: flex; flex-direction: column; gap: 10px; }
+.vu-aviso { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: #2A2410; border: 1px solid #5C4A12; max-width: 860px; }
+.vu-aviso.ok { background: #16301F; border-color: #1A7F45; }
+.vu-aviso .chip { flex: none; }
+.vu-aviso p { flex: 1 1 280px; margin: 0; font-size: 14px; line-height: 1.45; color: #E4E4E7; }
+.vu-sec { display: flex; flex-direction: column; gap: 22px; }
+.vu-sec-t { display: flex; align-items: baseline; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid #26262A; }
+.vu-n { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 28px; line-height: 1; color: #FF6B63; }
+.vu-sec-t .h2 { font-size: 28px; }
+.vu-b { display: flex; flex-direction: column; gap: 12px; }
+.vu-b > .h2 { font-size: 22px; }
+.vu-ks { margin-top: 0; }
+.vu-ps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 721px) { .vu-ps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.vu-p { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: #18181B; color: #F4F4F5; min-width: 0; box-shadow: inset 0 3px 0 #2E2E33; }
+.vu-p:hover { background: #1F1F23; color: #FFFFFF; }
+.vu-p.v { box-shadow: inset 0 3px 0 #1A7F45; }
+.vu-p.pend { box-shadow: inset 0 3px 0 #3A3A40; }
+.vu-p-e { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vu-p-e b { font-size: 14px; line-height: 1.15; overflow-wrap: anywhere; }
+.vu-p-r { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vu-p-r .cifra { font-size: 26px; line-height: 1; }
+.vu-cmp { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 10px; background: #121214; max-width: 860px; }
+.vu-cmp .lab { margin: 0; font-size: 12px; }
+.vu-cmp-f { display: grid; grid-template-columns: 62px minmax(0, 1fr) 44px; grid-template-areas: "t b v" ". s s"; gap: 2px 10px; align-items: center; }
+.vu-cmp-t { grid-area: t; font-size: 13px; font-weight: 700; color: #C9C9CE; }
+.vu-cmp-b { grid-area: b; height: 10px; border-radius: 5px; background: #26262A; overflow: hidden; }
+.vu-cmp-b i { display: block; height: 100%; background: #8A8A8F; border-radius: 5px; }
+.vu-cmp-f.nos .vu-cmp-b i { background: #D3202A; }
+.vu-cmp-f.nos .vu-cmp-t { color: #FF6B63; }
+.vu-cmp-f .cifra { grid-area: v; font-size: 22px; text-align: right; }
+.vu-cmp-s { grid-area: s; font-size: 12px; color: #A6A6AD; }
+.vu-nos { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; background: #2A1416; max-width: 860px; }
+.vu-nos .lab { margin: 0 0 2px; font-size: 12px; color: #FF6B63; }
+.vu-nos-f { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14px; color: #E4E4E7; }
+.vu-nos-f a { color: #F4F4F5; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #5A2A2E; }
+.vu-nos-f a:hover { text-decoration-color: currentColor; }
+@media (max-width: 420px) { .vu-nos-f { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.vu-pr-nos { padding: 12px 14px; border-radius: 10px; background: #2A1416; box-shadow: inset 3px 0 0 #D3202A; max-width: 860px; }
+.vu-pr-e { font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 20px; color: #FF6B63; }
+.vu-pr-nos p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: #E4E4E7; }
+.vu-pr-nos p b { color: #F4F4F5; }
+.vu-hm-w { overflow-x: auto; border-radius: 10px; max-width: 860px; }
+.vu-hm-w:focus-visible { outline: 2px solid #F4F4F5; outline-offset: 2px; }
+.vu-hm { width: 100%; border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
+.vu-hm th, .vu-hm td { height: 34px; padding: 0 2px; text-align: center; font-size: 13px; }
+.vu-hm thead th { height: 24px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #A6A6AD; }
+.vu-hm th.eq { text-align: left; white-space: nowrap; padding: 0 6px; font-weight: 700; color: #E4E4E7; }
+.vu-hm tbody th.eq { display: flex; align-items: center; gap: 6px; height: 34px; }
+.vu-hm th.eq .c { display: none; }
+.vu-hm td { min-width: 26px; border-radius: 4px; color: #F4F4F5; background: rgba(166,166,173,calc(var(--a, 0) * .5)); }
+.vu-hm tr.nos td { background: rgba(211,32,42,var(--a, 0)); font-weight: 700; }
+.vu-hm tr.nos th.eq { color: #FF6B63; }
+.vu-hm td.pt { background: none; font-weight: 700; color: #C9C9CE; }
+@media (max-width: 720px) {
+  .vu-hm th.eq .l { display: none; }
+  .vu-hm th.eq .c { display: inline; }
+  .vu-hm tbody th.eq .esc { display: none; }
+  .vu-hm th, .vu-hm td { font-size: 12px; }
+  .vu-hm td { min-width: 22px; }
+}
+.vu-fiar { max-width: 860px; }
+.vu-fiar a { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 360px) { .vu-hm { border-spacing: 1px; } .vu-hm td { min-width: 20px; font-size: 11px; } .vu-hm th.eq { padding: 0 3px; } }
