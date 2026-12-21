@@ -6367,9 +6367,46 @@
   /* ── Herramientas del club (#/admin): el buzón de apodos y los vídeos de cada partido. Se activa en cada móvil u ordenador
      una vez, con el PIN del club (se comprueba con el servicio: el del buzón); desde entonces sale el icono de la llave en
      la cabecera. Ocultar el icono no protege nada: cada herramienta sigue pidiendo el PIN al servicio. */
-  const ADM = { msg: '', pend: null, todos: false };
+  const ADM = { msg: '', pend: null, todos: false, revTodos: false };
   const esAdmin = () => !!leeLS('mp-admin', false) && !!leeLS('mp-pin', '');
-  const iconoAdmin = () => { const a = $('#admin-ic'); if (a) a.hidden = !esAdmin(); };
+  // datos para revisar (data/revisar.json, de scripts/reporte/revisar.py): lo que no cuadra en las ligas. Solo se pide con
+  // las herramientas activadas. «Revisado» lo quita en este dispositivo; si cambia lo que dice, cambia su id y vuelve a salir
+  let REV = null, revP = null;
+  const cargarRevisar = () => revP || (revP = fetch('data/revisar.json?v=' + verDatos()).then(r => (r.ok ? r.json() : null))
+    .then(d => (REV = d && Array.isArray(d.items) ? d : { items: [] })).catch(() => { revP = null; return (REV = { items: [], fallo: true }); }));
+  const revVistos = () => new Set(leeLS('mp-revisado', []));
+  const revPendientes = () => { const v = revVistos(); return REV ? REV.items.filter(x => !v.has(x.id)) : []; };
+  // la llave de la cabecera: con un punto ámbar si hay datos sin revisar
+  const iconoAdmin = () => { const a = $('#admin-ic'); if (!a) return; a.hidden = !esAdmin();
+    if (!esAdmin()) return;
+    if (!REV) { cargarRevisar().then(() => { if (REV) iconoAdmin(); }); return; }
+    const n = revPendientes().length, t = 'Herramientas del club' + (n ? ` · ${n} ${n === 1 ? 'dato' : 'datos'} para revisar` : '');
+    a.classList.toggle('con-revisar', n > 0); a.setAttribute('aria-label', t); a.title = t; };
+  function revisarHtml() {
+    if (!REV) { cargarRevisar().then(() => { if (location.hash.indexOf('#/admin') === 0) render(); }); return '<div class="sk" style="height:120px;margin-top:12px"></div>'; }
+    const vis = revVistos(), todos = REV.items, pend = todos.filter(x => !vis.has(x.id)), hechos = todos.length - pend.length;
+    const lista = ADM.revTodos ? todos : pend, lgN = id => (lgOf(id) || {}).corto || id;
+    const fila = x => { const hecho = vis.has(x.id);
+      const quien = x.equipo ? esc(etqEq(x.equipo, x.liga)) : `${esc(etqEq(x.local, x.liga))} – ${esc(etqEq(x.visitante, x.liga))}`;
+      const donde = [lgN(x.liga), x.j ? 'J' + x.j : '', x.fecha ? fd(x.fecha) : ''].filter(Boolean).join(' · ');
+      return `<div class="adm-r${x.nuestro ? ' nos' : ''}${hecho ? ' hecho' : ''}"><div class="adm-rt"><span class="adm-rk">${esc(x.titulo)}${hecho ? ' · revisado' : ''}</span><b>${quien}</b><span>${esc(donde)}</span><p>${esc(x.texto)}</p></div>
+        <div class="adm-rb"><a class="btn s adm-b" href="${x.equipo ? '#/liga/' + encodeURIComponent(x.liga) : hPar(x.liga, x.j, x.local, x.visitante)}">${x.equipo ? 'Ver la liga' : 'Ver el partido'}</a>${hecho ? '' : `<button type="button" class="btn s adm-b" data-rv="${esc(x.id)}">Revisado</button>`}</div></div>`; };
+    return `<h2 class="h2" style="margin-top:28px" tabindex="-1" data-rv-tit>Datos para revisar${pend.length ? ' · ' + pend.length : ''}</h2>
+      <p class="an-nota" style="margin-top:4px">Lo que no cuadra en los datos de la FMP de nuestras ligas${REV.actualizado ? ' (del ' + esc(fd(REV.actualizado)) + ')' : ''}: resultados distintos, actas o resultados que faltan y clasificaciones que no salen de los resultados. Primero, lo de nuestros equipos. «Revisado» lo quita de la lista en este dispositivo; si cambia, vuelve a salir.</p>
+      ${REV.fallo ? '<div class="pv-nota">No se han podido cargar. Prueba a recargar la página.</div>' : lista.length ? `<div class="adm-ps">${lista.map(fila).join('')}</div>` : `<div class="pv-nota">${todos.length ? 'Todo revisado.' : 'Nada que revisar: todo cuadra.'}</div>`}
+      ${hechos ? `<button type="button" class="an-tog" data-adm="rev-todos" style="margin-top:10px">${ADM.revTodos ? 'Ocultar los revisados' : `Ver también ${hechos === 1 ? 'el revisado' : 'los ' + hechos + ' revisados'}`}</button>` : ''}`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-rv]'); if (!b || !view.contains(b)) return;
+    const ids = new Set((REV ? REV.items : []).map(x => x.id)), v = [...revVistos()].filter(i => ids.has(i));   // solo los que siguen
+    v.push(b.dataset.rv); ponLS('mp-revisado', v);
+    const caja = view.querySelector('[data-adm-rv]'); if (!caja) return render();
+    const filas = [...caja.querySelectorAll('[data-rv]')], sig = filas[filas.indexOf(b) + 1];
+    const sigId = sig && sig.dataset.rv;
+    caja.innerHTML = revisarHtml(); iconoAdmin();
+    const foco = sigId && [...caja.querySelectorAll('[data-rv]')].find(x => x.dataset.rv === sigId);
+    (foco || caja.querySelector('[data-rv-tit]')).focus();
+  });
   function pendientesAdm() {   // cuántos apodos esperan en el buzón
     apiPost('apodo', { pin: leeLS('mp-pin', '') }).then(d => { if (d && d._st === 200 && d.pendientes) { ADM.pend = d.pendientes.length; const b = view.querySelector('[data-adm-pend]'); if (b) b.textContent = ADM.pend ? ADM.pend + (ADM.pend === 1 ? ' propuesta' : ' propuestas') : 'Nada pendiente'; } });
   }
@@ -6399,6 +6436,7 @@
       <div class="adm-g">
         <a class="tarjeta adm-t" href="#/buzon"><span class="etq">Apodos</span><b>Buzón de apodos</b><span data-adm-pend>${ADM.pend == null ? 'Propuestas por aprobar' : ADM.pend ? ADM.pend + (ADM.pend === 1 ? ' propuesta' : ' propuestas') : 'Nada pendiente'}</span></a>
       </div>
+      <section data-adm-rv>${revisarHtml()}</section>
       <h2 class="h2" style="margin-top:28px">Banquillo</h2>
       <p class="an-nota" style="margin-top:4px">Para el delegado: en cada gol, quién de los nuestros estaba en pista. Los partidos de hoy salen aquí en cuanto empiezan; también se puede apuntar después en los ya jugados.</p>
       <div class="adm-ps" data-adm-bq>${bqFilasAdm(ps)}</div>
@@ -6412,6 +6450,7 @@
     const b = e.target.closest && e.target.closest('[data-adm]'); if (!b || !view.contains(b)) return;
     const k = b.dataset.adm;
     if (k === 'todos') { ADM.todos = true; render(); return; }
+    if (k === 'rev-todos') { ADM.revTodos = !ADM.revTodos; const c = view.querySelector('[data-adm-rv]'); if (c) { c.innerHTML = revisarHtml(); const t = c.querySelector('[data-adm="rev-todos"]'); if (t) t.focus(); } return; }
     if (k === 'salir') { ponLS('mp-admin', false); try { localStorage.removeItem('mp-pin'); } catch (er) { /* sin almacenamiento */ } ADM.pend = null; iconoAdmin(); render(); return; }
     if (k === 'activar') {
       const pin = ((view.querySelector('#adm-pin') || {}).value || '').trim(), m = view.querySelector('[data-adm-msg]');

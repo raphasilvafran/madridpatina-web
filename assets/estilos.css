@@ -3513,6 +3513,17 @@ html.galv-abierta { overflow: hidden; }
 .adm-b { min-height: 40px; padding: 0 14px; font-size: 14px; }
 .adm-pie { margin-top: 28px; }
 @media (max-width: 520px) { .adm-p .chip { display: none; } }
+/* datos para revisar (revisar.json): una fila por dato; los de nuestros equipos, con la franja roja; la llave, con un punto */
+.adm-r { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 10px; background: #18181B; }
+.adm-r.nos { box-shadow: inset 3px 0 0 #FF6B63; }
+.adm-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: #A6A6AD; }
+.adm-rt b { font-size: 15px; color: #F4F4F5; }
+.adm-rt p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: #D4D4D8; }
+.adm-rk { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FFB347; }
+.adm-rb { flex: none; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 520px) { .adm-r { flex-direction: column; } .adm-rb { flex-direction: row; flex-wrap: wrap; } }
+#admin-ic { position: relative; }
+#admin-ic.con-revisar::after { content: ''; position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: #FFB347; box-shadow: 0 0 0 2px #0D0D0E; }
 
 /* resumen: jugadas que no se marcaron en el vídeo (no tenemos su imagen): fondo oscuro con el aviso, debajo del marcador y los rótulos */
 .lz-sinimg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding-bottom: 120px;
