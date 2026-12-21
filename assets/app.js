@@ -267,6 +267,15 @@
   const barraPron = P => `<div class="bpron" aria-hidden="true" data-dib data-bx><i style="width:${P.g}%"></i><i class="pen" style="width:${P.e}%"></i><i class="riv" style="width:${P.pe}%"></i></div>`;
   const tsDe = (fecha, hora) => { const [y, m, d] = fecha.split('-').map(Number), [hh, mm] = (hora || '00:00').split(':').map(Number); return new Date(y, m - 1, d, hh, mm).getTime(); };
   const dia0 = fecha => { const [y, m, d] = fecha.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+  // De cuándo son los datos: la última vez que se miró la FMP (A.datos_fmp: scripts/reporte/datos_fmp.py), que no es
+  // el día en que se generó la web (A.actualizado). Viene en UTC y se da el día de Madrid. Sin dato (una BD anterior a
+  // esto), null y la web lo dice como antes. lid: una liga; sin él, la más antigua de las cuatro.
+  const diaMadrid = ts => { try { const t = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts)); return /^\d{4}-\d\d-\d\d$/.test(t) ? t : String(ts).slice(0, 10); } catch (e) { return String(ts).slice(0, 10); } };
+  const datosFmp = lid => { const D = A.datos_fmp, ts = D && (lid ? (D.ligas || {})[lid] : D.fecha); return ts ? diaMadrid(ts) : null; };
+  // ¿Pueden faltar resultados? Solo si los datos tienen más de 4 días (el hueco normal más largo entre capturas es de
+  // 3, de martes a viernes) y además hay partidos con fecha posterior: en un parón no se avisa de nada.
+  const datosViejos = (dia, lid) => { const hoy = hoyISO(); if (!dia || (dia0(hoy) - dia0(dia)) / 864e5 <= 4) return false;
+    return A.ligas.some(l => (!lid || l.id === lid) && (l.cal || []).some(c => c.fecha && c.fecha > dia && c.fecha <= hoy)); };
   const isoT = t => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
   // la FMP confirma el día y la hora de cada partido unas 2 semanas antes: hasta entonces la fecha (y la hora, si ya la
   // tiene) es la prevista. Sin cuenta atrás de horas y minutos, y «por confirmar» allí donde se anuncia el partido
@@ -800,8 +809,10 @@
   const nivChip = j => { const n = (((A.por_encima || {}).jugadores) || {})[j && j.k]; if (!n || n.nivel === n.liga) return '';
     return `<a class="fi-nivel" href="#/niveles" title="Con sus puntos por partido, estaría por encima del ${n.pct[n.nivel]} % de los jugadores de ${SNOM[n.nivel]}">Nivel de ${SNOM[n.nivel]}</a>`; };
   // nacionalidades (ISO): bandera y nombre en español
-  // imagen (en Windows los emojis de bandera salen como letras); flagcdn.com, por su código ISO
-  const bandera = c => (/^[A-Z]{2}$/.test(c || '') ? `<img class="bandera" src="https://flagcdn.com/w20/${c.toLowerCase()}.png" srcset="https://flagcdn.com/w40/${c.toLowerCase()}.png 2x" width="20" height="15" alt="" loading="lazy">` : '');
+  // imagen (en Windows los emojis de bandera salen como letras), servida desde la propia web por su código ISO: no se
+  // pide nada a terceros (assets/banderas/, hechas con scripts/banderas_web.mjs). Están todos los países; si un código
+  // no tuviera bandera, la imagen se quita sola (en las fichas y en las ligas queda el nombre del país, que va al lado).
+  const bandera = c => (/^[A-Z]{2}$/.test(c || '') ? `<img class="bandera" src="assets/banderas/${c.toLowerCase()}.png" width="20" height="15" alt="" loading="lazy" onerror="this.remove()">` : '');
   let PAISES = null;
   const pais = c => { try { PAISES = PAISES || new Intl.DisplayNames(['es'], { type: 'region' }); return PAISES.of(c) || c; } catch (e) { return c; } };
   const nacChips = j => ((j && j.nac) || []).map(c => `<span class="fi-nac" title="${esc(pais(c))}">${bandera(c)} ${esc(pais(c))}</span>`).join('');
@@ -1264,8 +1275,9 @@
     const clasif = tablaLg(L, L.clasif, 'G y P cuentan los penaltis: victoria 3 puntos, ganar en penaltis 2, perder en penaltis 1.');
     const lideres = lideresHtml(L, L.lideres);
     const f1 = (L.cal || []).map(c => c.fecha).filter(Boolean).sort()[0], diaL = f => { const [y, m, d] = f.split('-').map(Number), x = new Date(y, m - 1, d); return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][x.getDay()] + ' ' + d + ' de ' + MES_L[m - 1]; };
+    const dL = datosFmp(L.id), datosNota = dL ? `<p class="pv-nota lg-datos">Datos de la FMP del ${diaL(dL)}.${datosViejos(dL, L.id) ? ' <span class="chip ambar">PUEDEN FALTAR RESULTADOS</span>' : ''}</p>` : '';
     const pClas = !L.clasif.some(c => c.pj > 0) ? casoHtml('Ligas · Clasificación', 'Todavía no ha empezado', (f1 ? 'La primera jornada es el ' + diaL(f1) + '. ' : '') + 'Mientras tanto, lo que sabemos de cada equipo está en la pretemporada.', 'J0', 'neutro', hayPre ? [['Ver pretemporada', hPre(L.id)]] : [])
-      : clasif + (L.clasifNota ? `<p class="pv-nota lg-clas-nota">${esc(L.clasifNota)}</p>` : '') + (lideres ? `<div class="lg-lids-w"><h2 class="h2">Líderes</h2><div class="lg-lids">${lideres}</div></div>` : '');
+      : datosNota + clasif + (L.clasifNota ? `<p class="pv-nota lg-clas-nota">${esc(L.clasifNota)}</p>` : '') + (lideres ? `<div class="lg-lids-w"><h2 class="h2">Líderes</h2><div class="lg-lids">${lideres}</div></div>` : '');
 
     // Jornadas: una a una con flechas; nuestros partidos primero; pronóstico en cada partido
     const porJ = {}; (L.cal || []).forEach(c => { (porJ[c.j] = porJ[c.j] || []).push(c); });
@@ -4078,7 +4090,9 @@
     else if (v === 'admin') html = vAdmin();
     else html = vInicio(parts[0] === 'jornada' || parts[0] === 'inicio' ? parts[1] : null);
     const mg = migasDe(v, parts), back = mg ? migasHtml(mg) : '';
-    const pie = `<footer class="pie"><span>MADRIDPATINA · Temporada ${esc(A.temporada)}</span><span>${DIRECTO_PAUSADO ? '' : `<a href="${TELEGRAM}" target="_blank" rel="noopener">Avisos en Telegram</a> · `}<a href="#/nuevo">¿Nuevo en el hockey línea?</a> · <a href="#/metodo">Cómo lo calculamos</a> · <a href="#/privacidad">Privacidad</a> · Datos: Federación Madrileña de Patinaje · actualizado ${fdc(A.actualizado).toLowerCase()}</span></footer>`;
+    const dF = datosFmp(), pieDatos = dF ? `Datos de la Federación Madrileña de Patinaje del ${fdc(dF).toLowerCase()}${datosViejos(dF) ? ' · <b>pueden faltar resultados recientes</b>' : ''}`
+      : `Datos: Federación Madrileña de Patinaje · actualizado ${fdc(A.actualizado).toLowerCase()}`;
+    const pie = `<footer class="pie"><span>MADRIDPATINA · Temporada ${esc(A.temporada)}</span><span>${DIRECTO_PAUSADO ? '' : `<a href="${TELEGRAM}" target="_blank" rel="noopener">Avisos en Telegram</a> · `}<a href="#/nuevo">¿Nuevo en el hockey línea?</a> · <a href="#/metodo">Cómo lo calculamos</a> · <a href="#/privacidad">Privacidad</a> · ${pieDatos}</span></footer>`;
     view.innerHTML = back + html + pie;
     if (!VID) cargarVideos().then(() => { const m = /^#\/directo\/([^/]+)\/resumen/.exec(location.hash); if (/^#\/partido\//.test(location.hash) || (m && VID[decodeURIComponent(m[1])])) render(); });
     if ((v === 'metodo' || v === 'nuevo' || v === 'privacidad') && parts[1]) setTimeout(() => { const el = document.getElementById((v === 'nuevo' ? 'n-' : 'm-') + parts[1]); if (el) el.scrollIntoView({ block: 'start' }); }, 60);
@@ -5675,9 +5689,10 @@
     if (window.L && window.L.map) return Promise.resolve();
     if (!leafletP) leafletP = new Promise((ok, ko) => {
       const l = document.createElement('link');
-      Object.assign(l, { rel: 'stylesheet', href: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity: 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H', crossOrigin: 'anonymous' });
+      // Leaflet 1.9.4 tal cual se publica (mismos ficheros que servía unpkg.com), desde la propia web: assets/leaflet/
+      Object.assign(l, { rel: 'stylesheet', href: 'assets/leaflet/leaflet.css?v=1.9.4' });
       const j = document.createElement('script');
-      Object.assign(j, { src: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', integrity: 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH', crossOrigin: 'anonymous', onload: ok, onerror: ko });
+      Object.assign(j, { src: 'assets/leaflet/leaflet.js?v=1.9.4', onload: ok, onerror: ko });
       document.head.append(l, j);
     }).catch(e => { leafletP = null; throw e; });
     return leafletP;
