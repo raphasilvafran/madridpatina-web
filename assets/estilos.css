@@ -2122,6 +2122,11 @@ a.eq-t:hover { color: #FFFFFF; filter: brightness(1.15); }
 a.pv-eq { color: inherit; } a.pv-eq:hover .pv-n { text-decoration: underline; }
 .pa-score { font-size: 64px; line-height: .9; white-space: nowrap; text-align: center; }
 .pa-frase { text-align: center; font-size: 16px; font-weight: 600; text-wrap: balance; }
+/* cantera: la FMP da otro marcador que el de pista (app.js · ofiTxt) */
+.pa-ofi { text-align: center; font-size: 13px; font-weight: 600; color: #FFB347; }
+.jm-ofi { font-size: 12px; font-weight: 600; color: #FFB347; text-align: center; }
+.eq-t-ofi { font-size: 11px; font-weight: 700; color: #FFB347; }
+.lg-clas-nota, .eq-clas-nota { margin-top: 12px; }
 .pa-bot { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 @media (min-width: 721px) { .pa-score { font-size: 120px; } .pa-frase { font-size: 18px; } }
 .pa-gc { display: flex; flex-direction: column; }
@@ -2168,7 +2173,7 @@ a.al-f:hover { background: #18181B; color: #FFFFFF; }
 .fi-foto .ph { background-position: 50% 15%; }
 .fi-foto .ini { font-size: 96px; }
 .fi-dorsal { position: absolute; left: 14px; bottom: 8px; font-size: 56px; color: #FFFFFF; text-shadow: 0 4px 18px rgba(0,0,0,.55); }
-.fi-foto.sin .fi-dorsal { color: #3A3A40; text-shadow: none; }
+.fi-foto.sin .fi-dorsal { color: #74747B; text-shadow: none; }   /* como en las tarjetas sin foto: legible (3:1) */
 .fi-t { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .fi-n { font-size: 38px; }
 @media (min-width: 721px) { .fi-n { font-size: 60px; } }

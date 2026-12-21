@@ -811,8 +811,9 @@
     const kpi = (l, v, s, cls = '') => `<div class="eq-k"><span class="etq">${l}</span><b class="cifra ${cls}">${v}</b><span>${s}</span></div>`;
     const cab = `<div class="eq-cab">${escudo(e.nombre, 0, 'eq')}<div><h1 class="h1">${esc(nomEqLargo(e))}</h1><div class="sub">${esc(L.nombre || e.liga)} · ${esc(A.temporada)}</div></div></div>
       <div class="eq-kpis">${kpi('Puesto', cl.puesto ? cl.puesto + 'º' : '–', 'de ' + (L.clasif ? L.clasif.length : '–') + (cl.cambio_puesto ? (cl.cambio_puesto > 0 ? ' · ▲' + cl.cambio_puesto : ' · ▼' + -cl.cambio_puesto) : ''))}
-        ${kpi('Puntos', cl.pts != null ? cl.pts : '–', res.length + (res.length === 1 ? ' jugado' : ' jugados'))}${kpi('Ganados', g.length, g.filter(x => x.pen).length + ' en penaltis', 'v')}
-        ${kpi('Perdidos', d.length, d.filter(x => x.pen).length + ' en penaltis', 'd')}${kpi('Goles', (cl.gf || 0) + '–' + (cl.gc || 0), 'a favor y en contra')}</div>`;
+        ${kpi('Puntos', cl.pts != null ? cl.pts : '–', (cl.pj != null ? cl.pj : res.length) + ((cl.pj != null ? cl.pj : res.length) === 1 ? ' jugado' : ' jugados'))}${kpi('Ganados', g.length, g.filter(x => x.pen).length + ' en penaltis', 'v')}
+        ${kpi('Perdidos', d.length, d.filter(x => x.pen).length + ' en penaltis', 'd')}${kpi('Goles', (cl.gf || 0) + '–' + (cl.gc || 0), 'a favor y en contra')}</div>
+      ${L.clasifNota ? `<p class="pv-nota eq-clas-nota">${esc(L.clasifNota)} Puesto, puntos y goles son los de la FMP; ganados y perdidos, los de pista.</p>` : ''}`;
     const T = pestanas('equipo', [['resumen', 'Resumen'], ['partidos', 'Partidos'], ['juega', 'Cómo juega'], ['plantilla', 'Plantilla'], ['hist', 'Historial']], 'resumen');
 
     // Resumen: próximo partido, últimos resultados y jugadores clave
@@ -857,7 +858,7 @@
       const cuerpo = x ? `<b class="cifra">${x.nos}${x.pen && x.r === 'V' ? '<span class="b-pen">B</span>' : ''}–${x.ell}${x.pen && x.r === 'D' ? '<span class="b-pen">B</span>' : ''}</b>` : `<b class="cifra pend">${esc(c.hora || '—')}</b>`;
       const href = x ? hM(c.mid) : c.fecha ? hPar(e.ligaId, c.j, local, vis) : null;
       return `<${href ? `a href="${href}"` : 'div'} class="eq-t${x ? ' ' + x.r.toLowerCase() : ' fut'}"><span class="eq-t-j">J${c.j}</span>${tag}<span class="eq-t-r">${esc(c.derbi ? etqEq(c.rival, e.ligaId) : c.rival)}</span>
-        <span class="eq-t-p">${cuerpo}<span>${c.fecha ? esc(fd(c.fecha).slice(4)) : ''}</span></span>${P ? `<span class="eq-t-pct"><b>${P.g}%</b> ganar</span>` : ''}</${href ? 'a' : 'div'}>`; }).join('');
+        <span class="eq-t-p">${cuerpo}<span>${c.fecha ? esc(fd(c.fecha).slice(4)) : ''}</span></span>${x && c.oficial ? `<span class="eq-t-ofi">FMP: ${esc(c.oficial.replace('-', '–'))}</span>` : ''}${P ? `<span class="eq-t-pct"><b>${P.g}%</b> ganar</span>` : ''}</${href ? 'a' : 'div'}>`; }).join('');
     const partidos = `<div class="eq-tiles">${tiles}</div><div class="cal-ley eq-ley"><span class="l-v">Ganado</span><span class="l-d">Perdido</span><span class="l-fut">Por jugar</span><span class="l-b"><span class="b-pen">B</span> Ganó los penaltis</span></div>`;
 
     // Cómo juega (analisis.json): cuándo marca y encaja, marcador, tiros, disciplina y asistencias
@@ -978,7 +979,7 @@
     const botones = `<div class="pa-bot">${vid ? `<a class="btn p" href="#/video/${encodeURIComponent(p.idp)}">▶ Ver resumen</a>` : nuestro && p.idp ? `<a class="btn s" href="#/directo/${encodeURIComponent(p.idp)}/resumen">▶ Resumen del acta</a>` : ''}</div>`;
     const cab = `<div class="pv-chips">${chips.join('')}<span class="pa-cuando">${esc(fd(p.fecha) + (p.hora ? ' · ' + p.hora : '') + ' · ' + (p.ligaNombre || '').replace(/^Liga /, '') + ' · J' + p.jornada)}</span></div>
       <div class="pv-cab pa-cab">${lado(p.local)}<div class="pa-score cifra">${jugado ? marcadorB(p.gl, p.gv, p.pen, p.local, p.visitante) : '–'}</div>${lado(p.visitante)}</div>
-      ${frase ? `<div class="pa-frase">${esc(frase)}</div>` : ''}${momentos}${botones}`;
+      ${jugado && p.oficial ? `<div class="pa-ofi">${esc(ofiTxt(p.oficial))}.</div>` : ''}${frase ? `<div class="pa-frase">${esc(frase)}</div>` : ''}${momentos}${botones}`;
     // gráfico con pestañas: cómo fue (opciones de ganar) · tiros (si el vigía los grabó)
     const G = pestanas('pa-graf', [['prob', 'Cómo fue'], ['tiros', 'Tiros']], graf ? 'prob' : 'tiros');
     const grafico = graf || p.idp ? `<div class="tarjeta pa-gc">${G.nav}${graf ? G.panel('prob', graf) : ''}${p.idp ? G.panel('tiros', `<div data-tiros-partido="${esc(p.mid)}" data-sin-titulo="1"></div>`) : ''}</div>` : '';
@@ -1159,6 +1160,8 @@
   let LG_PEDIDO = false;
   const mpCortoN = (n, lid) => ours(n) ? largoEq(n, lid).replace('MADRIDPATINA ', 'MP ').replace('ALEVÍN', 'Alevín').replace('INFANTIL', 'Infantil') : n;
   const tempAnt = () => { const y = +A.temporada.slice(0, 4) - 1; return y + '/' + String(y + 1).slice(2); };   // «2025/26» si estamos en 2026/27
+  // cantera: el marcador es el de pista; si la FMP da otro (p. ej. 0-1 porque cuenta como perdido), se dice al lado
+  const ofiTxt = o => (o ? 'La FMP lo da como ' + o.replace('-', '–') : '');
   const ganadorDe = c => { if (c.gl == null) return null; if (c.gl !== c.gv) return c.gl > c.gv ? c.local : c.visitante; const p = c.mid && A.partidos[c.mid]; return p && p.pen ? p.pen : null; };
   // puesto de cada equipo después de la jornada «hasta» (victoria 3 · ganar en penaltis 2 · perder en penaltis 1)
   function puestosHasta(L, hasta) {
@@ -1226,7 +1229,7 @@
         ${u && ui > 0 ? `<span class="lg-lid-us">El mejor de los nuestros: ${esc(nomCorto(u))}, ${ui + 1}º con ${esc(f(u))}</span>` : ''}</${h ? 'a' : 'div'}>`; }).join('');
     const f1 = (L.cal || []).map(c => c.fecha).filter(Boolean).sort()[0], diaL = f => { const [y, m, d] = f.split('-').map(Number), x = new Date(y, m - 1, d); return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][x.getDay()] + ' ' + d + ' de ' + MES_L[m - 1]; };
     const pClas = !L.clasif.some(c => c.pj > 0) ? casoHtml('Ligas · Clasificación', 'Todavía no ha empezado', (f1 ? 'La primera jornada es el ' + diaL(f1) + '. ' : '') + 'Mientras tanto, lo que sabemos de cada equipo está en la pretemporada.', 'J0', 'neutro', hayPre ? [['Ver pretemporada', hPre(L.id)]] : [])
-      : clasif + (lideres ? `<div class="lg-lids-w"><h2 class="h2">Líderes</h2><div class="lg-lids">${lideres}</div></div>` : '');
+      : clasif + (L.clasifNota ? `<p class="pv-nota lg-clas-nota">${esc(L.clasifNota)}</p>` : '') + (lideres ? `<div class="lg-lids-w"><h2 class="h2">Líderes</h2><div class="lg-lids">${lideres}</div></div>` : '');
 
     // Jornadas: una a una con flechas; nuestros partidos primero; pronóstico en cada partido
     const porJ = {}; (L.cal || []).forEach(c => { (porJ[c.j] = porJ[c.j] || []).push(c); });
@@ -1243,7 +1246,7 @@
         <span>${jugado ? 'Pronóstico' : 'Favorito'}: ${esc(mpCortoN(fav, L.id))} · ${Math.max(pL, pV)} % · penaltis ${Math.max(0, 100 - pL - pV)} %</span></div>` : '';
       const tag = pend ? `<span class="chip ambar">${c.sinActa ? 'ACTA PENDIENTE' : 'SIN RESULTADO'}</span>` : derbi ? '<span class="chip derbi">DERBI</span>' : '';
       return `<${href ? `a href="${href}"` : 'div'} class="jm${nuestro ? ' nos' : ''}"><div class="jm-c"><span class="etq">${c.fecha ? esc(fd(c.fecha)) + (c.hora ? ' · ' + esc(c.hora) : '') : 'Fecha por fijar'}</span>${tag}</div>
-        <div class="jm-x">${lado(c.local)}${marc}${lado(c.visitante)}</div>${pron}</${href ? 'a' : 'div'}>`; };
+        <div class="jm-x">${lado(c.local)}${marc}${lado(c.visitante)}</div>${jugado && c.oficial ? `<div class="jm-ofi">${esc(ofiTxt(c.oficial))}</div>` : ''}${pron}</${href ? 'a' : 'div'}>`; };
     const paneles = nums.map(n => { const cs = porJ[n].slice().sort((a, b) => ((ours(b.local) || ours(b.visitante)) - (ours(a.local) || ours(a.visitante))) || ((a.fecha || '9') + (a.hora || '')).localeCompare((b.fecha || '9') + (b.hora || ''))),
         fs = cs.map(c => c.fecha).filter(Boolean).sort(), en = new Set(cs.flatMap(c => [c.local, c.visitante])), desc = L.clasif.map(r => r.equipo).filter(e => !en.has(e));
       return `<div class="lg-j" data-jor="${n}"${n === jIni ? '' : ' hidden'}><div class="lg-j-nav"><button type="button" class="lg-j-fl" data-jor-ir="-1" aria-label="Jornada anterior"${n === nums[0] ? ' disabled' : ''}><svg viewBox="0 0 12 40" preserveAspectRatio="none"><polyline points="10,2 2,20 10,38"/></svg></button>
@@ -1255,7 +1258,8 @@
     // Evolución: el puesto de cada equipo jornada a jornada (nosotros en rojo, con el puesto en cada punto). Con varios equipos
     // nuestros en la liga (Senior 4), cada uno con su trazo y su letra en cada punto, y la leyenda encima
     let pEvo;
-    if (ult >= 1) {
+    if (L.clasifNota) pEvo = `<div class="pv-nota">${esc(L.clasifNota)} Por eso no se puede dibujar el puesto jornada a jornada.</div>`;
+    else if (ult >= 1) {
       const eqs = L.clasif.map(c => c.equipo), pos = {};
       for (let j = 1; j <= ult; j++) (j === ult ? L.clasif.map(c => [c.equipo, c.puesto]) : puestosHasta(L, j)).forEach(([n, p]) => { (pos[n] = pos[n] || [])[j - 1] = p; });
       const X = j => ult === 1 ? 50 : 3 + j / (ult - 1) * 94, Y = p => (p - 1) / Math.max(1, nE - 1) * 100;
@@ -2424,7 +2428,7 @@
     if (jugado) {
       const usL = ours(p.local), nos = usL ? p.gl : p.gv, ell = usL ? p.gv : p.gl, ganaPen = p.pen ? ours(p.pen) : null;
       const r = derbi ? '' : nos > ell || (nos === ell && ganaPen) ? 'v' : 'd', b = '<span class="b-pen">B</span>';
-      der = `<span class="ff-res">${r ? `<span class="res-l ${r}">${r.toUpperCase()}</span>` : ''}${p.gl}${p.pen && p.pen === p.local ? b : ''}–${p.gv}${p.pen && p.pen === p.visitante ? b : ''}</span><span class="ff-l">Ver partido</span>`;
+      der = `<span class="ff-res">${r ? `<span class="res-l ${r}">${r.toUpperCase()}</span>` : ''}${p.gl}${p.pen && p.pen === p.local ? b : ''}–${p.gv}${p.pen && p.pen === p.visitante ? b : ''}</span><span class="ff-l">${p.oficial ? esc(ofiTxt(p.oficial)) : 'Ver partido'}</span>`;
     } else if (pend) der = '<span class="ff-res">—</span><span class="ff-l">sin resultado aún</span>';
     else if (ya) der = '<span class="ff-falta">Ha empezado</span><span class="ff-l">aún sin datos del acta</span>';
     else { const [a, b] = faltaTxt(x); der = `<span class="ff-falta"${p.hora ? ` data-falta="${x.ts}"` : ''}>${a}</span><span class="ff-l">${b}</span><span class="ff-previa">PREVIA</span>`; }
