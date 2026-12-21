@@ -252,14 +252,22 @@
   const tsDe = (fecha, hora) => { const [y, m, d] = fecha.split('-').map(Number), [hh, mm] = (hora || '00:00').split(':').map(Number); return new Date(y, m - 1, d, hh, mm).getTime(); };
   const dia0 = fecha => { const [y, m, d] = fecha.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
   const isoT = t => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
-  // cuenta atrás DÍAS · HORAS · MIN (sin hora fijada, solo los días); el bloque de los minutos, en rojo
+  // la FMP confirma el día y la hora de cada partido unas 2 semanas antes: hasta entonces la fecha (y la hora, si ya la
+  // tiene) es la prevista. Sin cuenta atrás de horas y minutos, y «por confirmar» allí donde se anuncia el partido
+  const DIAS_CONF = 14;
+  const prevista = fecha => !!fecha && Math.round((dia0(fecha) - dia0(hoyISO())) / 864e5) > DIAS_CONF;
+  const firme = x => !!x.hora && !prevista(x.fecha);   // día y hora confirmados
+  const horaTxt = (fecha, hora) => (prevista(fecha) ? (hora ? hora + ' · por confirmar' : 'por confirmar') : hora || 'hora por fijar');
+  const cuandoTxt = (fecha, hora) => fd(fecha) + (hora || prevista(fecha) ? ' · ' + horaTxt(fecha, hora) : '');   // sin «hora por fijar»
+  const faltaEtq = x => (firme(x) ? 'Empieza en' : prevista(x.fecha) ? 'Faltan · fecha por confirmar' : 'Faltan · hora por fijar');
+  // cuenta atrás DÍAS · HORAS · MIN (sin hora fijada o con la fecha por confirmar, solo los días); el bloque de los minutos, en rojo
   function cifrasCA(x) {
-    if (!x.hora) return [['DÍAS', p2(Math.max(0, Math.round((dia0(x.fecha) - dia0(hoyISO())) / 864e5)))]];
+    if (!firme(x)) return [['DÍAS', p2(Math.max(0, Math.round((dia0(x.fecha) - dia0(hoyISO())) / 864e5)))]];
     let s = Math.max(0, Math.floor((x.ts - Date.now()) / 1000)); const d = Math.floor(s / 86400); s %= 86400;
     return [['DÍAS', p2(d)], ['HORAS', p2(Math.floor(s / 3600))], ['MIN', p2(Math.floor(s % 3600 / 60))]];
   }
-  const cuentaHtml = (x, cls = '') => `<div class="ca ${cls}" data-ca="${x.ts}" data-ca-dia="${x.hora ? '' : x.fecha}">${cifrasCA(x).map(([l, v], i) => `<div class="ca-b${l === 'MIN' ? ' min' : ''}"><div class="ca-n"><span>${v}</span></div><span class="ca-l">${l}</span></div>`).join('')}</div>`;
-  const faltaTxt = x => { if (!x.hora) return [Math.max(0, Math.round((dia0(x.fecha) - dia0(hoyISO())) / 864e5)) + ' d', 'hora por fijar'];
+  const cuentaHtml = (x, cls = '') => `<div class="ca ${cls}" data-ca="${x.ts}" data-ca-dia="${firme(x) ? '' : x.fecha}">${cifrasCA(x).map(([l, v], i) => `<div class="ca-b${l === 'MIN' ? ' min' : ''}"><div class="ca-n"><span>${v}</span></div><span class="ca-l">${l}</span></div>`).join('')}</div>`;
+  const faltaTxt = x => { if (!firme(x)) return [Math.max(0, Math.round((dia0(x.fecha) - dia0(hoyISO())) / 864e5)) + ' d', prevista(x.fecha) ? 'fecha por confirmar' : 'hora por fijar'];
     const ms = Math.max(0, x.ts - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), mi = Math.floor(ms % 36e5 / 6e4);
     return [d ? d + ' d ' + h + ' h' : h + ' h ' + mi + ' min', 'para empezar']; };
   // cada minuto, justo al cambiar de minuto: solo cae el bloque que cambia (con «reducir movimiento», cambia sin caer)
@@ -338,10 +346,10 @@
       <div class="hero-cab"><span class="hero-liga">${esc((m.L && m.L.corto) || '')}</span><span class="hero-chips">${chips}</span></div>
       <div class="hero-cuerpo">
         <div class="hero-eq"><div class="hero-escs">${[m.local, m.vis].map(n => m.enCasa && n === ladoCasa(m.local, m.vis) ? escudoCasa(n, 0, 'g') : escudo(n, 0, 'g')).join('')}</div><div class="hero-nombres">${nom(m.local)}<span class="hero-vs">VS</span>${nom(m.vis)}</div></div>
-        <div class="hero-ca"><span class="etq">${m.hora ? 'Empieza en' : 'Faltan · hora por fijar'}</span>${cuentaHtml(m, 'grande')}</div>
+        <div class="hero-ca"><span class="etq">${faltaEtq(m)}</span>${cuentaHtml(m, 'grande')}</div>
       </div>
       ${P ? `<div class="hero-pron">${barraPron(P)}<div class="hero-pron-t">Ganamos el ${P.g} % de las veces · penaltis ${P.e} %</div></div>` : ''}
-      <div class="hero-pie"><span>${esc(fd(m.fecha))} · ${esc(m.hora || 'hora por fijar')}${m.pista ? ' · ' + esc(m.pista) : ''}</span><span class="ir">Previa</span></div>
+      <div class="hero-pie"><span>${esc(fd(m.fecha))} · ${esc(horaTxt(m.fecha, m.hora))}${m.pista ? ' · ' + esc(m.pista) : ''}</span><span class="ir">Previa</span></div>
     </a>`;
   }
   function filaFinde(m) {
@@ -357,10 +365,10 @@
       der = `<span class="ff-res">${gl}${pz === 'L' ? '<span class="b-pen">B</span>' : ''}–${gv}${pz === 'V' ? '<span class="b-pen">B</span>' : ''}</span><span class="ff-l">${href ? '▶ Ver resumen' : 'Ver partido'}</span>`;
     } else if (m.st === 'pendiente') der = `<span class="ff-res">—</span><span class="ff-l">sin resultado aún</span>`;
     else if (m.st === 'ya') der = `<span class="ff-falta">Ha empezado</span><span class="ff-l">aún sin datos del acta</span>`;
-    else { const [a, b] = faltaTxt(m); der = `<span class="ff-falta"${m.hora ? ` data-falta="${m.ts}"` : ''}>${a}</span><span class="ff-l">${b}</span><span class="ff-previa">PREVIA</span>`; }
+    else { const [a, b] = faltaTxt(m); der = `<span class="ff-falta"${firme(m) ? ` data-falta="${m.ts}"` : ''}>${a}</span><span class="ff-l">${b}</span><span class="ff-previa">PREVIA</span>`; }
     const href = m.mid && A.partidos[m.mid] ? hM(m.mid) : hPar(m.ligaId, m.j, m.local, m.vis);
     return `<a class="ff${fin ? ' fin' : ''}" href="${href}">
-      <div class="ff-t"><div class="ff-cuando"><span>${esc(fd(m.fecha))} · ${esc(m.hora || 'hora por fijar')}</span>${chips}</div><div class="ff-eqs">${lado(m.local)}<span class="ff-g">vs</span>${lado(m.vis)}</div></div>
+      <div class="ff-t"><div class="ff-cuando"><span>${esc(fd(m.fecha))} · ${esc(horaTxt(m.fecha, m.hora))}</span>${chips}</div><div class="ff-eqs">${lado(m.local)}<span class="ff-g">vs</span>${lado(m.vis)}</div></div>
       <div class="ff-p">${P ? `<span class="ff-pct">${P.g}%</span><span class="ff-l">ganar</span>` : ''}</div>
       <div class="ff-f">${der}</div></a>`;
   }
@@ -419,7 +427,7 @@
       const luego = ns.slice(1).map((x, i) => i ? `a las ${x.hora}, ${x.quien}` : `a las ${x.hora} ${x.derbi ? 'juegan' : 'juega'} ${x.quien}`);
       const frase = ns.length > 1 ? `Ven a las ${ns[0].hora} y quédate: ${luego.length > 1 ? luego.slice(0, -1).join(', ') + ' y ' + luego[luego.length - 1] : luego[0]}.` : `Ven a vernos a las ${(ns[0] || filas[0]).hora}.`;
       return `<section class="vernos${fuera ? ' fuera' : ''}">
-        <div class="casa-cab"><span class="etq">${fuera ? 'Fuera · ven a animarnos' : 'En casa · ven a vernos'}</span><div class="casa-tit"><span class="h2">${esc(fdLarga(d.fecha).toUpperCase())}</span><span class="casa-pista">${esc(d.pista || '')}</span></div></div>
+        <div class="casa-cab"><span class="etq">${fuera ? 'Fuera · ven a animarnos' : 'En casa · ven a vernos'}${prevista(d.fecha) ? ' · fecha por confirmar' : ''}</span><div class="casa-tit"><span class="h2">${esc(fdLarga(d.fecha).toUpperCase())}</span><span class="casa-pista">${esc(d.pista || '')}</span></div></div>
         <div class="casa-linea" style="--n:${filas.length}">${filas.map(t => `<div class="casa-t${t.nuestro ? ' mp' : ''}">
           <span class="casa-h">${esc(t.hora)}</span><span class="casa-estr">${fuera ? '<i class="casa-pto"></i>' : ESTRELLA}</span>
           <span class="casa-us">${esc(t.us)}</span><span class="casa-vs"><span class="${t.derbi ? 'chip derbi' : 'vs'}">${t.derbi ? 'DERBI' : 'vs'}</span><span>${esc(t.them)}</span></span><span class="casa-liga">${esc(t.liga)}</span></div>`).join('')}</div>
@@ -557,7 +565,7 @@
       // próximo partido de su equipo (o de cualquiera de sus equipos)
       const px = todos.find(m => !m.resultado && m.fecha >= hoy && (eqs.includes(m.e) || (m.otro && eqs.includes(m.otro))));
       const rival = px ? (px.derbi ? 'MP ' + (eqs.includes(px.e) ? px.otro : px.e).id : ours(px.local) ? px.vis : px.local) : '';
-      const prox = px ? `<a class="fav-l" href="${hPar(px.ligaId, px.j, px.local, px.vis)}"><span class="etq">Próximo partido</span><b>${esc(fdLarga(px.fecha))}${px.hora ? '&nbsp;·&nbsp;' + esc(px.hora) : ''}</b><span>Contra ${esc(rival)}</span></a>` : '';
+      const prox = px ? `<a class="fav-l" href="${hPar(px.ligaId, px.j, px.local, px.vis)}"><span class="etq">Próximo partido</span><b>${esc(fdLarga(px.fecha))}${px.hora || prevista(px.fecha) ? '&nbsp;·&nbsp;' + esc(horaTxt(px.fecha, px.hora)) : ''}</b><span>Contra ${esc(rival)}</span></a>` : '';
       // su último partido: resultado del equipo y lo que hizo
       const ux = (j.partidos || []).slice().reverse().find(x => A.partidos[x.mid]);
       let ult = '';
@@ -649,10 +657,11 @@
     const lado = n => { const hc = hClub(n); return `<div class="pv-eq">${escudo(n, 0, 'pv')}${hc ? `<a class="pv-n pv-club" href="${hc}">${esc(etqEq(n, lid))}</a>` : `<span class="pv-n${ours(n) ? ' mp' : ''}">${esc(etqEq(n, lid))}</span>`}<span class="pv-pos">${esc(pos(n))}</span></div>`; };
     const pasado = c.fecha && c.fecha < hoyISO(), conRes = c.gl != null;
     const chips = (pasado ? `<span class="chip ambar pv-chip">${conRes ? 'ACTA PENDIENTE' : 'SIN RESULTADO'}</span>` : '<span class="chip neutro pv-chip">PREVIA</span>') + (derbi ? '<span class="chip derbi pv-chip">DERBI</span>' : (ag.casa != null ? ag.casa : ours(c.local)) ? '<span class="chip casa pv-chip">EN CASA</span>' : '<span class="chip neutro pv-chip">FUERA</span>');
-    const avisos = pasado ? '' : [!c.hora && c.fecha ? 'La FMP aún no ha puesto la hora. La cuenta atrás cuenta solo los días hasta entonces.' : ''].filter(Boolean).join(' ');
+    const avisos = pasado ? '' : [prevista(c.fecha) ? 'Fecha prevista: la FMP confirma el día y la hora unas 2 semanas antes del partido. Hasta entonces, la cuenta atrás cuenta solo los días.'
+      : !c.hora && c.fecha ? 'La FMP aún no ha puesto la hora. La cuenta atrás cuenta solo los días hasta entonces.' : ''].filter(Boolean).join(' ');
     const cab = `<div class="pv-chips">${chips}</div>
-      <div class="pv-cab">${lado(c.local)}<div class="pv-c">${pasado && conRes ? `<span class="pv-hora cifra">${c.gl}–${c.gv}</span>` : `<span class="pv-hora cifra">${esc(c.hora || '—')}</span>`}<span class="pv-dia">${esc(c.fecha ? fd(c.fecha) : 'Fecha por fijar')}</span>
-        ${c.fecha && !pasado ? `<div class="pv-ca"><span class="etq">${c.hora ? 'Empieza en' : 'Faltan · hora por fijar'}</span>${cuentaHtml(x, 'peque')}</div>` : ''}</div>${lado(c.visitante)}</div>
+      <div class="pv-cab">${lado(c.local)}<div class="pv-c">${pasado && conRes ? `<span class="pv-hora cifra">${c.gl}–${c.gv}</span>` : `<span class="pv-hora cifra">${esc(c.hora || '—')}</span>`}<span class="pv-dia">${esc(c.fecha ? fd(c.fecha) + (!pasado && prevista(c.fecha) ? ' · por confirmar' : '') : 'Fecha por fijar')}</span>
+        ${c.fecha && !pasado ? `<div class="pv-ca"><span class="etq">${faltaEtq(x)}</span>${cuentaHtml(x, 'peque')}</div>` : ''}</div>${lado(c.visitante)}</div>
       <div class="pv-pista">${esc(ag.pista || '')}${ag.pista && CLB && CLB.medidas && CLB.medidas[ag.pista] ? ` · ${CLB.medidas[ag.pista][0]} × ${CLB.medidas[ag.pista][1]} m` : ''}</div>
       ${pasado ? casoHtml('Partido', conRes ? 'Acta pendiente de la FMP' : 'Sin resultado todavía', conRes ? 'El partido ya se jugó, pero la federación no ha subido el acta. El resultado y los datos saldrán solos esta noche.' : 'La FMP todavía no ha publicado el resultado. Si se ha aplazado, lo avisamos en Telegram en cuanto haya fecha nueva.', 'PENDIENTE', 'ambar') : avisos ? `<div class="aviso">${esc(avisos)}</div>` : ''}`;
     // nosotros frente a ellos (por partido, esta temporada), con barras: lo mejor de cada fila en blanco
@@ -825,7 +834,7 @@
       const pc = enCasaDe(e.id, prox);
       proxH = `<a class="tarjeta eq-prox" href="${hPar(e.ligaId, prox.j, local, vis)}"><div class="eq-prox-c"><span class="etq">Próximo partido</span>${prox.derbi ? '<span class="chip derbi">DERBI</span>' : pc ? '<span class="chip casa">EN CASA</span>' : ''}</div>
         <div class="eq-prox-r">${escudo(prox.rival, 48)}<div><span class="eq-prox-vs">${pc ? 'EN CASA CONTRA' : 'FUERA, EN CASA DE'} · J${prox.j}</span><b>${esc(rivalT)}</b></div></div>
-        <div class="eq-prox-p"><div><b class="cifra">${esc(fd(prox.fecha))} · ${esc(prox.hora || 'hora por fijar')}</b><span>${prox.hora ? 'Empieza en <span data-falta="' + x.ts + '">' + fa + '</span>' : 'La FMP aún no ha fijado la hora'}</span></div><span class="ir">Previa</span></div></a>`; }
+        <div class="eq-prox-p"><div><b class="cifra">${esc(fd(prox.fecha))} · ${esc(horaTxt(prox.fecha, prox.hora))}</b><span>${firme(x) ? 'Empieza en <span data-falta="' + x.ts + '">' + fa + '</span>' : prevista(prox.fecha) ? 'Fecha prevista: la FMP la confirma unas 2 semanas antes' : 'La FMP aún no ha fijado la hora'}</span></div><span class="ir">Previa</span></div></a>`; }
     const ult = res.slice(-5).map(x => `<a class="eq-ult ${x.r.toLowerCase()}" href="${hM(x.c.mid)}" title="${esc(x.c.rival + ' · J' + x.c.j + ' · ' + fd(x.c.fecha))}">${escudo(x.c.rival, 0, 'eq-ult-e')}<b class="cifra">${x.nos}${x.pen && x.r === 'V' ? '<span class="b-pen">B</span>' : ''}–${x.ell}${x.pen && x.r === 'D' ? '<span class="b-pen">B</span>' : ''}</b><span>J${x.c.j} · ${enCasaDe(e.id, x.c) ? 'CASA' : 'FUERA'}</span></a>`).join('');
     // jugadores clave: los 4 de la plantilla con más puntos (goles + asistencias) con este equipo esta temporada, sin porteros;
     // empate: más goles y luego menos partidos. Se recalcula con cada acta. Antes de que nadie marque, los de la temporada pasada
@@ -858,7 +867,7 @@
       const cuerpo = x ? `<b class="cifra">${x.nos}${x.pen && x.r === 'V' ? '<span class="b-pen">B</span>' : ''}–${x.ell}${x.pen && x.r === 'D' ? '<span class="b-pen">B</span>' : ''}</b>` : `<b class="cifra pend">${esc(c.hora || '—')}</b>`;
       const href = x ? hM(c.mid) : c.fecha ? hPar(e.ligaId, c.j, local, vis) : null;
       return `<${href ? `a href="${href}"` : 'div'} class="eq-t${x ? ' ' + x.r.toLowerCase() : ' fut'}"><span class="eq-t-j">J${c.j}</span>${tag}<span class="eq-t-r">${esc(c.derbi ? etqEq(c.rival, e.ligaId) : c.rival)}</span>
-        <span class="eq-t-p">${cuerpo}<span>${c.fecha ? esc(fd(c.fecha).slice(4)) : ''}</span></span>${x && c.oficial ? `<span class="eq-t-ofi">FMP: ${esc(c.oficial.replace('-', '–'))}</span>` : ''}${P ? `<span class="eq-t-pct"><b>${P.g}%</b> ganar</span>` : ''}</${href ? 'a' : 'div'}>`; }).join('');
+        <span class="eq-t-p">${cuerpo}<span>${c.fecha ? esc(fd(c.fecha).slice(4)) : ''}</span></span>${x && c.oficial ? `<span class="eq-t-ofi">FMP: ${esc(c.oficial.replace('-', '–'))}</span>` : ''}${!x && prevista(c.fecha) ? '<span class="eq-t-prev">Por confirmar</span>' : ''}${P ? `<span class="eq-t-pct"><b>${P.g}%</b> ganar</span>` : ''}</${href ? 'a' : 'div'}>`; }).join('');
     const partidos = `<div class="eq-tiles">${tiles}</div><div class="cal-ley eq-ley"><span class="l-v">Ganado</span><span class="l-d">Perdido</span><span class="l-fut">Por jugar</span><span class="l-b"><span class="b-pen">B</span> Ganó los penaltis</span></div>`;
 
     // Cómo juega (analisis.json): cuándo marca y encaja, marcador, tiros, disciplina y asistencias
@@ -1245,7 +1254,7 @@
       const pron = P ? `<div class="jm-pron"><div class="bpron lg-bp" aria-hidden="true"><i class="${ours(c.local) ? '' : 'riv'}" style="width:${pL}%"></i><i class="pen" style="width:${Math.max(0, 100 - pL - pV)}%"></i><i class="${ours(c.visitante) ? '' : 'riv'}" style="width:${pV}%"></i></div>
         <span>${jugado ? 'Pronóstico' : 'Favorito'}: ${esc(mpCortoN(fav, L.id))} · ${Math.max(pL, pV)} % · penaltis ${Math.max(0, 100 - pL - pV)} %</span></div>` : '';
       const tag = pend ? `<span class="chip ambar">${c.sinActa ? 'ACTA PENDIENTE' : 'SIN RESULTADO'}</span>` : derbi ? '<span class="chip derbi">DERBI</span>' : '';
-      return `<${href ? `a href="${href}"` : 'div'} class="jm${nuestro ? ' nos' : ''}"><div class="jm-c"><span class="etq">${c.fecha ? esc(fd(c.fecha)) + (c.hora ? ' · ' + esc(c.hora) : '') : 'Fecha por fijar'}</span>${tag}</div>
+      return `<${href ? `a href="${href}"` : 'div'} class="jm${nuestro ? ' nos' : ''}"><div class="jm-c"><span class="etq">${c.fecha ? esc(cuandoTxt(c.fecha, c.hora)) : 'Fecha por fijar'}</span>${tag}</div>
         <div class="jm-x">${lado(c.local)}${marc}${lado(c.visitante)}</div>${jugado && c.oficial ? `<div class="jm-ofi">${esc(ofiTxt(c.oficial))}</div>` : ''}${pron}</${href ? 'a' : 'div'}>`; };
     const paneles = nums.map(n => { const cs = porJ[n].slice().sort((a, b) => ((ours(b.local) || ours(b.visitante)) - (ours(a.local) || ours(a.visitante))) || ((a.fecha || '9') + (a.hora || '')).localeCompare((b.fecha || '9') + (b.hora || ''))),
         fs = cs.map(c => c.fecha).filter(Boolean).sort(), en = new Set(cs.flatMap(c => [c.local, c.visitante])), desc = L.clasif.map(r => r.equipo).filter(e => !en.has(e));
@@ -2297,7 +2306,7 @@
     const h2h = (e.h2h || []).find(h => h.rival === nx.rival);
     const pel = MAPA && MAPA.ligas[e.ligaId] ? MAPA.ligas[e.ligaId].jug.filter(r => r.eq === nx.rival && r.pj >= 3 && r.x != null).sort((p, q) => q.x - p.x).slice(0, 3) : [];
     return `${lab('PRÓXIMO RIVAL · ' + esc(nx.rival), 'margin:28px 0 6px')}
-      <div class="card an-c" style="max-width:760px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">${disc(crest(nx.rival), 40)}<div><div style="font-weight:700;font-size:16px">${esc(fd(nx.fecha))}${nx.hora ? ' · ' + esc(nx.hora) : ''} · ${enCasaDe(e.id, nx) ? 'en casa' : 'fuera'}</div>
+      <div class="card an-c" style="max-width:760px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">${disc(crest(nx.rival), 40)}<div><div style="font-weight:700;font-size:16px">${esc(cuandoTxt(nx.fecha, nx.hora))} · ${enCasaDe(e.id, nx) ? 'en casa' : 'fuera'}</div>
         <div style="font-size:13px;color:#A6A6AD">${alc === 'temp' ? 'Números de esta temporada' : 'Números de ' + tempAnt() + ' (esta temporada aún llevan pocos partidos)'}${h2h ? ` · historial contra ellos: ${h2h.v}-${h2h.e}-${h2h.d}` : ''}</div></div></div>
         <div class="an-cmp cab"><b>${esc(mpAbr(e.nombre))}</b><span></span><b>${esc(abr(nx.rival))}</b></div>
         ${fila('Goles a favor por partido', z => n(z.gf / z.pj), mas)}${fila('Goles en contra por partido', z => n(z.gc / z.pj), menos)}
@@ -2326,7 +2335,7 @@
     const url = BASE_WEB() + AGE.cal[k], wc = url.replace(/^https?:/, 'webcal:'), g = 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(wc);
     const opc = solo ? '' : `<div class="an-togs">${CAL_OPC.map(([kk, t]) => anTog(kk === k, `data-cal="${kk}"`, t)).join('')}</div>`;
     return `${opc}<div class="an-cal"><a class="dv-alin" href="${esc(g)}" target="_blank" rel="noopener">Google Calendar</a><a class="dv-alin" href="${esc(wc)}">iPhone · Outlook</a><button type="button" class="an-tog" data-copiar="${esc(url)}">Copiar enlace</button></div>
-      <div class="an-nota">Se actualiza solo: cuando la FMP pone la hora o cambia un partido, el calendario del móvil lo recoge en unas horas. Cada partido lleva la pista y cómo llegar.</div>`;
+      <div class="an-nota">Se actualiza solo: cuando la FMP pone la hora o cambia un partido, el calendario del móvil lo recoge en unas horas. Cada partido lleva la pista y cómo llegar. Hasta unas 2 semanas antes, cuando la FMP confirma el día y la hora, sale «por confirmar» y ocupa el día entero.</div>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-cal]');
@@ -2339,7 +2348,7 @@
   const eqAge = m => { const e = A.equipos.find(x => x.id === m.eq); return e ? (e.cantera ? 'MP ' + tituloOf(e) : 'MP ' + e.id) : 'MP'; };
   function diaHtml(d) {
     const ms = d.nuestros.map(i => AGE.partidos[i]);
-    return `<div class="an-dia"><div class="an-dia-cab"><span>${diaLargo(d.fecha)}</span>${d.mapa ? `<a href="${esc(d.mapa)}" target="_blank" rel="noopener">Cómo llegar →</a>` : ''}</div>
+    return `<div class="an-dia"><div class="an-dia-cab"><span>${diaLargo(d.fecha)}${prevista(d.fecha) ? ' · POR CONFIRMAR' : ''}</span>${d.mapa ? `<a href="${esc(d.mapa)}" target="_blank" rel="noopener">Cómo llegar →</a>` : ''}</div>
       <div class="an-pista">${esc(d.pista || '')}</div>
       ${ms.map(m => `<a class="an-par blk" href="${hEq(m.eq)}"><b>${esc(m.hora || 'Por fijar')}</b><span><span style="color:#FF6B63;font-weight:700">${esc(eqAge(m))}</span> ${m.casa ? 'contra' : 'en casa de'} ${esc(m.rival)}</span><span class="l">${esc(m.liga)}</span></a>`).join('')}
       ${d.otros.length ? `<div class="an-otros">Ese día en la misma pista también: ${d.otros.map(o => `${esc(o.hora || 'hora por fijar')} ${esc(o.local)} – ${esc(o.visitante)} <span>(${esc(o.liga)})</span>`).join(' · ')}</div>` : ''}</div>`;
@@ -2361,7 +2370,7 @@
         const e = A.equipos.find(x => x.id === eq.dataset.agendaEq);
         const prox = AGE.partidos.filter(m => m.eq === e.id && m.fecha && m.fecha >= hoy);
         const sig = prox[0], sigCasa = prox.find(m => m.casa);
-        const linea = (t, m) => m ? `<div class="an-fila" style="align-items:flex-start"><span><span class="an-sub" style="display:block;margin:0">${t}</span>${esc(fd(m.fecha))} · ${esc(m.hora || 'hora por fijar')} · ${m.casa ? 'contra' : 'en casa de'} ${esc(m.rival)}<br><span style="color:#A6A6AD">${esc(m.pista || '')}</span></span>${m.mapa ? `<a href="${esc(m.mapa)}" target="_blank" rel="noopener" style="white-space:nowrap">Cómo llegar →</a>` : ''}</div>` : '';
+        const linea = (t, m) => m ? `<div class="an-fila" style="align-items:flex-start"><span><span class="an-sub" style="display:block;margin:0">${t}</span>${esc(fd(m.fecha))} · ${esc(horaTxt(m.fecha, m.hora))} · ${m.casa ? 'contra' : 'en casa de'} ${esc(m.rival)}<br><span style="color:#A6A6AD">${esc(m.pista || '')}</span></span>${m.mapa ? `<a href="${esc(m.mapa)}" target="_blank" rel="noopener" style="white-space:nowrap">Cómo llegar →</a>` : ''}</div>` : '';
         eq.innerHTML = `<div class="an-grid dos" style="margin-top:12px"><div class="card an-c">${linea('PRÓXIMO PARTIDO', sig)}${sigCasa && sigCasa !== sig ? linea('PRÓXIMO EN CASA', sigCasa) : ''}${!sig ? '<div class="an-nota">No quedan partidos en el calendario.</div>' : ''}</div>
           <div class="card an-c">${lab('SUS PARTIDOS, EN TU CALENDARIO')}<div data-cal-caja>${calHtml(e.id, true)}</div></div></div>`;
       }
@@ -2421,7 +2430,7 @@
     // igual que los próximos partidos de Inicio; en casa, la estrella sobre nuestro escudo
     const enCasa = p.casa && !jugado && !pend;
     const lado = n => `${enCasa && n === ladoCasa(p.local, p.visitante) ? escudoCasa(n, 28) : escudo(n, 28)}<span class="ff-n${ours(n) && !jugado ? ' mp' : ''}">${esc(p.lid ? etqEq(n, p.lid, true) : abr(n))}</span>`;
-    const hora = p.horaAnt && !yaJugado ? `<s>${esc(p.horaAnt)}</s> <b class="cambio">${esc(p.hora || 'hora por fijar')}</b>` : esc(p.hora || 'hora por fijar');
+    const hora = p.horaAnt && !yaJugado ? `<s>${esc(p.horaAnt)}</s> <b class="cambio">${esc(horaTxt(p.fecha, p.hora))}</b>` : esc(horaTxt(p.fecha, p.hora));
     const donde = [esc(p.liga), p.pista ? esc(pistaCal(p.pista)) : ''].filter(Boolean).join(' · ');
     const P = derbi || jugado || pend || ya ? null : pronDe(p.lid, p.j, p.local, p.visitante);
     let der;
@@ -2431,7 +2440,7 @@
       der = `<span class="ff-res">${r ? `<span class="res-l ${r}">${r.toUpperCase()}</span>` : ''}${p.gl}${p.pen && p.pen === p.local ? b : ''}–${p.gv}${p.pen && p.pen === p.visitante ? b : ''}</span><span class="ff-l">${p.oficial ? esc(ofiTxt(p.oficial)) : 'Ver partido'}</span>`;
     } else if (pend) der = '<span class="ff-res">—</span><span class="ff-l">sin resultado aún</span>';
     else if (ya) der = '<span class="ff-falta">Ha empezado</span><span class="ff-l">aún sin datos del acta</span>';
-    else { const [a, b] = faltaTxt(x); der = `<span class="ff-falta"${p.hora ? ` data-falta="${x.ts}"` : ''}>${a}</span><span class="ff-l">${b}</span><span class="ff-previa">PREVIA</span>`; }
+    else { const [a, b] = faltaTxt(x); der = `<span class="ff-falta"${firme(x) ? ` data-falta="${x.ts}"` : ''}>${a}</span><span class="ff-l">${b}</span><span class="ff-previa">PREVIA</span>`; }
     const href = p.lid ? hPar(p.lid, p.j, p.local, p.visitante) : null;
     return `<${href ? `a href="${href}"` : 'div'} class="ff cal-ff${jugado ? ' fin' : ''}">
       <div class="ff-t"><div class="ff-cuando"><span>${hora} · ${donde}</span>${chips.join('')}</div><div class="ff-eqs">${lado(p.local)}<span class="ff-g">vs</span>${lado(p.visitante)}</div></div>
@@ -2457,7 +2466,7 @@
       <div class="cal-add-b"><a class="btn s" href="${esc('https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(wc))}" target="_blank" rel="noopener">Google Calendar</a><a class="btn s" href="${esc(wc)}">iPhone · Mac</a>
         <a class="btn s" href="${esc('https://outlook.live.com/calendar/0/addfromweb?url=' + encodeURIComponent(ics))}" target="_blank" rel="noopener">Outlook</a><button type="button" class="btn s" data-copiar="${esc(ics)}">Copiar enlace</button></div>
       <div class="cal-ext">${[['c', 'Cumpleaños'], ['f', 'Festivos'], ['h', 'Cambios de hora']].map(([k, l]) => `<label><input type="checkbox" data-cal-ext="${k}"${CAL.ext[k] ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
-      <div class="pv-nota">Se actualiza solo: si la FMP cambia una hora o una pista, te llega el cambio.</div></div>` : '';
+      <div class="pv-nota">Se actualiza solo: si la FMP cambia una hora o una pista, te llega el cambio. Hasta unas 2 semanas antes, cuando la FMP confirma el día y la hora, el partido sale «por confirmar» y ocupa el día entero.</div></div>` : '';
     const cab = `<div class="cab-pag cal-cab"><h1 class="h1">Calendario</h1><div class="cal-acc">
         <div class="seg" role="group" aria-label="Vista">${[['lista', 'Lista'], ['mes', 'Mes']].map(([k, l]) => `<button type="button" data-cal-vista="${k}" aria-pressed="${CAL.vista === k}">${l}</button>`).join('')}</div>
         <button type="button" class="btn s cal-add-btn" data-cal-add aria-expanded="${CAL.add}"><span aria-hidden="true">+</span><span>Añadir<span class="desk"> a mi calendario</span></span></button></div></div>
@@ -2506,7 +2515,7 @@
       if (dn < 1 || dn > dim) { celdas.push('<div class="cal-c vacia"></div>'); continue; }
       const iso = mk + '-' + p2(dn), ps = todos.filter(p => p.fecha === iso), evd = ev.filter(e => e.fecha === iso), casa = ps.some(p => p.casa);
       const chips = ps.map(p => { const derbi = p.derbi && p.eqs.length > 1, eqT = derbi ? p.eqs.map(x => 'MP ' + x).join('·') : 'MP ' + p.eq;
-        if (p.gl == null) return `<span class="cm por"><i></i><b>${esc(eqT)}</b> ${esc(p.hora || '')}</span>`;
+        if (p.gl == null) return `<span class="cm por"><i></i><b>${esc(eqT)}</b> ${esc(firme(p) ? p.hora : '')}</span>`;
         const usL = ours(p.local), n = usL ? p.gl : p.gv, o = usL ? p.gv : p.gl, r = derbi ? 'n' : n > o || (n === o && p.pen && ours(p.pen)) ? 'v' : 'd';
         const bL = p.pen && p.pen === p.local ? '<span class="b-pen">B</span>' : '', bV = p.pen && p.pen === p.visitante ? '<span class="b-pen">B</span>' : '';
         return `<span class="cm ${r}"><i></i><b>${esc(eqT)}</b> ${derbi || usL ? p.gl + bL + '–' + p.gv + bV : p.gv + bV + '–' + p.gl + bL}</span>`; }).join('');
@@ -3993,8 +4002,8 @@
       if (ts < ahora && !vivoIntro(k)) return;   // ya empezado: solo si está en juego (9f)
       // Alevín e Infantil se llaman igual en la FMP: «MP AL» / «MP IN»
       const nom = n => ours(n) && n === e.nombre ? 'MP ' + letraOf(e) : abr(n);
-      up.push({ k, ts, dia: new Date(y, m - 1, d).getTime(), hora: c.hora, derbi: !!c.derbi, local, vis, la: nom(local), va: nom(vis), mpL: ours(local), mpV: ours(vis),
-        prev: hPar(e.ligaId, c.j, local, vis), cuando: fd(c.fecha) + ' · ' + (c.hora || 'hora por fijar') });
+      up.push({ k, ts, dia: new Date(y, m - 1, d).getTime(), hora: prevista(c.fecha) ? null : c.hora, derbi: !!c.derbi, local, vis, la: nom(local), va: nom(vis), mpL: ours(local), mpV: ours(vis),
+        prev: hPar(e.ligaId, c.j, local, vis), cuando: fd(c.fecha) + ' · ' + horaTxt(c.fecha, c.hora) });
     }));
     if (!up.length) return [];
     up.sort((a, b) => a.ts - b.ts);
@@ -4129,9 +4138,8 @@
     };
     introReloj = setTimeout(tic, 60000 - Date.now() % 60000 + 50);
   }
-  // «Cambios recientes»: partidos que ya tenían fecha y hora (confirmados) y la FMP les ha cambiado la fecha o la hora en las
-  // últimas 3 semanas (agenda.py → «cambio»), sean de este fin de semana o no. Los que solo tenían fecha no cuentan: era
-  // provisional. Debajo de la lista (como mucho 5; el resto, en el Calendario). Si no cabe sin tapar partidos, en una línea
+  // «Cambios recientes»: partidos confirmados (con fecha y hora, a 14 días o menos) a los que la FMP les ha cambiado la fecha
+  // o la hora en las últimas 3 semanas (agenda.py → «cambio»), sean de este fin de semana o no. Lo previsto no cuenta. Debajo de la lista (como mucho 5; el resto, en el Calendario). Si no cabe sin tapar partidos, en una línea
   // («3 cambios de día u hora · Ver») que los enseña en el sitio de la lista, con «Volver a los partidos».
   function cambiosIntro() {
     if (!introEl) return;
@@ -4149,7 +4157,8 @@
     const fila = m => {
       const a = m.cambio, misma = a.fecha === m.fecha, lid = (A.ligas.find(l => l.corto === m.liga) || {}).id;
       const antes = misma ? a.hora : diaC(a.fecha), ahora = misma ? (m.hora || '--:--') : diaC(m.fecha);
-      const cuando = misma ? fd(m.fecha) + ' · cambio de hora' : 'cambio de día · ' + (m.hora ? 'a las ' + m.hora : 'hora por fijar');
+      // a la nueva fecha le quedan más de 14 días: «fecha por confirmar», sin «cambio de día» (no cabe; ya lo dicen ANTES y AHORA)
+      const cuando = misma ? fd(m.fecha) + ' · cambio de hora' : prevista(m.fecha) ? 'fecha por confirmar' : 'cambio de día · ' + (m.hora ? 'a las ' + m.hora : 'hora por fijar');
       const caja = (t, cls, lab) => `<div class="bloque"><div class="num ${cls}${misma ? '' : ' dia'}"><div>${esc(t)}</div></div><span>${lab}</span></div>`;
       return `<div class="fila"${lid ? ` data-href="${esc(hPar(lid, m.j, m.local, m.visitante))}"` : ''}>
         <div class="eq"><div class="vs-t">${escI(m.local)}<b${ours(m.local) ? ' class="mp"' : ''}>${esc(nom(m, m.local))}</b><i>vs</i><b${ours(m.visitante) ? ' class="mp"' : ''}>${esc(nom(m, m.visitante))}</b>${escI(m.visitante)}</div><div class="cuando">${esc(cuando)}</div></div>

@@ -26,7 +26,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:IN-4814-j3-RAPTORS@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;TZID=Europe/Madrid:20261018T171500
 DTEND;TZID=Europe/Madrid:20261018T183500
 SUMMARY:MADRIDPATINA Infantil 0–4 RAPTORS
@@ -38,7 +38,7 @@ LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j1-PINGUINOSB@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;TZID=Europe/Madrid:20261024T150000
 DTEND;TZID=Europe/Madrid:20261024T162000
 SUMMARY:PINGÜINOS B 12–0 MADRIDPATINA Infantil
@@ -50,7 +50,7 @@ LOCATION:Instalación Deportiva Municipal Las Tablas
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j4-LOBOSCASTILLA@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;TZID=Europe/Madrid:20261107T171500
 DTEND;TZID=Europe/Madrid:20261107T183500
 SUMMARY:LOBOS CASTILLA 10–0 MADRIDPATINA Infantil
@@ -62,7 +62,7 @@ LOCATION:Colegio Castilla
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j5-CPLMB@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;TZID=Europe/Madrid:20261115T161500
 DTEND;TZID=Europe/Madrid:20261115T173500
 SUMMARY:MADRIDPATINA Infantil 0–6 CPLM B
@@ -74,7 +74,7 @@ LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j6-ROLLYBEARS@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;TZID=Europe/Madrid:20261122T100000
 DTEND;TZID=Europe/Madrid:20261122T112000
 SUMMARY:ROLLYBEARS 10–0 MADRIDPATINA Infantil
@@ -86,7 +86,7 @@ LOCATION:Parque Deportivo Puerta de Hierro
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j7-MAMUTSB@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;TZID=Europe/Madrid:20261129T181500
 DTEND;TZID=Europe/Madrid:20261129T193500
 SUMMARY:MADRIDPATINA Infantil 2–0 MAMUTS B
@@ -98,7 +98,7 @@ LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j8-KAMIKAZESB@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;TZID=Europe/Madrid:20261213T110000
 DTEND;TZID=Europe/Madrid:20261213T122000
 SUMMARY:KAMIKAZES B 11–1 MADRIDPATINA Infantil
@@ -110,124 +110,142 @@ LOCATION:Centro Deportivo Laura Oter
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j9-RENOSMOSTOLES@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270109
 DTEND;VALUE=DATE:20270110
 TRANSP:TRANSPARENT
-SUMMARY:MADRIDPATINA Infantil – RENOS MÓSTOLES (hora por fijar)
-DESCRIPTION:Infantil 2 · jornada 9 · en casa\nCómo llegar: https://www.g
+STATUS:TENTATIVE
+SUMMARY:MADRIDPATINA Infantil – RENOS MÓSTOLES (fecha por confirmar)
+DESCRIPTION:Fecha prevista: la FMP confirma el día y la hora unas 2 semana
+ s antes.\nInfantil 2 · jornada 9 · en casa\nCómo llegar: https://www.go
+ ogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasilv
+ afran.github.io/madridpatina-web/#/equipo/IN
+URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
+LOCATION:Polideportivo Municipal José Caballero · Pista 4
+END:VEVENT
+BEGIN:VEVENT
+UID:IN-4814-j10-PINGUINOSB@madridpatina
+DTSTAMP:20261221T122654Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+TRANSP:TRANSPARENT
+STATUS:TENTATIVE
+SUMMARY:MADRIDPATINA Infantil – PINGÜINOS B (fecha por confirmar)
+DESCRIPTION:Fecha prevista: la FMP confirma el día y la hora unas 2 semana
+ s antes.\nInfantil 2 · jornada 10 · en casa\nCómo llegar: https://www.g
  oogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasil
  vafran.github.io/madridpatina-web/#/equipo/IN
 URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
-UID:IN-4814-j10-PINGUINOSB@madridpatina
-DTSTAMP:20261221T120004Z
-DTSTART;VALUE=DATE:20270116
-DTEND;VALUE=DATE:20270117
-TRANSP:TRANSPARENT
-SUMMARY:MADRIDPATINA Infantil – PINGÜINOS B (hora por fijar)
-DESCRIPTION:Infantil 2 · jornada 10 · en casa\nCómo llegar: https://www.
- google.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasi
- lvafran.github.io/madridpatina-web/#/equipo/IN
-URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
-LOCATION:Polideportivo Municipal José Caballero · Pista 4
-END:VEVENT
-BEGIN:VEVENT
 UID:IN-4814-j12-RAPTORS@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270130
 DTEND;VALUE=DATE:20270131
 TRANSP:TRANSPARENT
-SUMMARY:RAPTORS – MADRIDPATINA Infantil (hora por fijar)
-DESCRIPTION:Infantil 2 · jornada 12\nCómo llegar: https://www.google.com/
- maps/dir/?api=1&destination=40.4642717\,-3.7503093\nhttps://raphasilvafran
- .github.io/madridpatina-web/#/equipo/IN
+STATUS:TENTATIVE
+SUMMARY:RAPTORS – MADRIDPATINA Infantil (fecha por confirmar)
+DESCRIPTION:Fecha prevista: la FMP confirma el día y la hora unas 2 semana
+ s antes.\nInfantil 2 · jornada 12\nCómo llegar: https://www.google.com/m
+ aps/dir/?api=1&destination=40.4642717\,-3.7503093\nhttps://raphasilvafran.
+ github.io/madridpatina-web/#/equipo/IN
 URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
 LOCATION:Parque Deportivo Puerta de Hierro
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j13-LOBOSCASTILLA@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270206
 DTEND;VALUE=DATE:20270207
 TRANSP:TRANSPARENT
-SUMMARY:MADRIDPATINA Infantil – LOBOS CASTILLA (hora por fijar)
-DESCRIPTION:Infantil 2 · jornada 13 · en casa\nCómo llegar: https://www.
- google.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasi
- lvafran.github.io/madridpatina-web/#/equipo/IN
+STATUS:TENTATIVE
+SUMMARY:MADRIDPATINA Infantil – LOBOS CASTILLA (fecha por confirmar)
+DESCRIPTION:Fecha prevista: la FMP confirma el día y la hora unas 2 semana
+ s antes.\nInfantil 2 · jornada 13 · en casa\nCómo llegar: https://www.g
+ oogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasil
+ vafran.github.io/madridpatina-web/#/equipo/IN
 URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j14-CPLMB@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270220
 DTEND;VALUE=DATE:20270221
 TRANSP:TRANSPARENT
-SUMMARY:CPLM B – MADRIDPATINA Infantil (hora por fijar)
-DESCRIPTION:Infantil 2 · jornada 14\nCómo llegar: https://www.google.com/
- maps/dir/?api=1&destination=40.36539\,-3.74028\nhttps://raphasilvafran.git
- hub.io/madridpatina-web/#/equipo/IN
+STATUS:TENTATIVE
+SUMMARY:CPLM B – MADRIDPATINA Infantil (fecha por confirmar)
+DESCRIPTION:Fecha prevista: la FMP confirma el día y la hora unas 2 semana
+ s antes.\nInfantil 2 · jornada 14\nCómo llegar: https://www.google.com/m
+ aps/dir/?api=1&destination=40.36539\,-3.74028\nhttps://raphasilvafran.gith
+ ub.io/madridpatina-web/#/equipo/IN
 URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
 LOCATION:Centro Deportivo Municipal Francisco Fernández Ochoa
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j15-ROLLYBEARS@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270306
 DTEND;VALUE=DATE:20270307
 TRANSP:TRANSPARENT
-SUMMARY:MADRIDPATINA Infantil – ROLLYBEARS (hora por fijar)
-DESCRIPTION:Infantil 2 · jornada 15 · en casa\nCómo llegar: https://www.
- google.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasi
- lvafran.github.io/madridpatina-web/#/equipo/IN
+STATUS:TENTATIVE
+SUMMARY:MADRIDPATINA Infantil – ROLLYBEARS (fecha por confirmar)
+DESCRIPTION:Fecha prevista: la FMP confirma el día y la hora unas 2 semana
+ s antes.\nInfantil 2 · jornada 15 · en casa\nCómo llegar: https://www.g
+ oogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasil
+ vafran.github.io/madridpatina-web/#/equipo/IN
 URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j16-MAMUTSB@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270313
 DTEND;VALUE=DATE:20270314
 TRANSP:TRANSPARENT
-SUMMARY:MAMUTS B – MADRIDPATINA Infantil (hora por fijar)
-DESCRIPTION:Infantil 2 · jornada 16\nCómo llegar: https://www.google.com/
- maps/search/?api=1&query=Instalación+Deportiva+Municipal+Básica+Los+Rosa
- les+Madrid\nhttps://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
+STATUS:TENTATIVE
+SUMMARY:MAMUTS B – MADRIDPATINA Infantil (fecha por confirmar)
+DESCRIPTION:Fecha prevista: la FMP confirma el día y la hora unas 2 semana
+ s antes.\nInfantil 2 · jornada 16\nCómo llegar: https://www.google.com/m
+ aps/search/?api=1&query=Instalación+Deportiva+Municipal+Básica+Los+Rosal
+ es+Madrid\nhttps://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
 URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
 LOCATION:Instalación Deportiva Municipal Básica Los Rosales
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j17-KAMIKAZESB@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270403
 DTEND;VALUE=DATE:20270404
 TRANSP:TRANSPARENT
-SUMMARY:MADRIDPATINA Infantil – KAMIKAZES B (hora por fijar)
-DESCRIPTION:Infantil 2 · jornada 17 · en casa\nCómo llegar: https://www.
- google.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasi
- lvafran.github.io/madridpatina-web/#/equipo/IN
+STATUS:TENTATIVE
+SUMMARY:MADRIDPATINA Infantil – KAMIKAZES B (fecha por confirmar)
+DESCRIPTION:Fecha prevista: la FMP confirma el día y la hora unas 2 semana
+ s antes.\nInfantil 2 · jornada 17 · en casa\nCómo llegar: https://www.g
+ oogle.com/maps/dir/?api=1&destination=40.53682\,-3.61948\nhttps://raphasil
+ vafran.github.io/madridpatina-web/#/equipo/IN
 URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
 LOCATION:Polideportivo Municipal José Caballero · Pista 4
 END:VEVENT
 BEGIN:VEVENT
 UID:IN-4814-j18-RENOSMOSTOLES@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270410
 DTEND;VALUE=DATE:20270411
 TRANSP:TRANSPARENT
-SUMMARY:RENOS MÓSTOLES – MADRIDPATINA Infantil (hora por fijar)
-DESCRIPTION:Infantil 2 · jornada 18\nCómo llegar: https://www.google.com/
- maps/dir/?api=1&destination=40.32748\,-3.88923\nhttps://raphasilvafran.git
- hub.io/madridpatina-web/#/equipo/IN
+STATUS:TENTATIVE
+SUMMARY:RENOS MÓSTOLES – MADRIDPATINA Infantil (fecha por confirmar)
+DESCRIPTION:Fecha prevista: la FMP confirma el día y la hora unas 2 semana
+ s antes.\nInfantil 2 · jornada 18\nCómo llegar: https://www.google.com/m
+ aps/dir/?api=1&destination=40.32748\,-3.88923\nhttps://raphasilvafran.gith
+ ub.io/madridpatina-web/#/equipo/IN
 URL:https://raphasilvafran.github.io/madridpatina-web/#/equipo/IN
 LOCATION:Polideportivo Andrés Torrejón (El Soto)
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2026-10-12@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20261012
 DTEND;VALUE=DATE:20261013
 TRANSP:TRANSPARENT
@@ -236,7 +254,7 @@ DESCRIPTION:Festivo nacional
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2026-11-02@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20261102
 DTEND;VALUE=DATE:20261103
 TRANSP:TRANSPARENT
@@ -245,7 +263,7 @@ DESCRIPTION:Festivo en la Comunidad de Madrid
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2026-11-09@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20261109
 DTEND;VALUE=DATE:20261110
 TRANSP:TRANSPARENT
@@ -254,7 +272,7 @@ DESCRIPTION:Festivo local · Madrid
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2026-12-07@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20261207
 DTEND;VALUE=DATE:20261208
 TRANSP:TRANSPARENT
@@ -263,7 +281,7 @@ DESCRIPTION:Festivo en la Comunidad de Madrid
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2026-12-08@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20261208
 DTEND;VALUE=DATE:20261209
 TRANSP:TRANSPARENT
@@ -272,7 +290,7 @@ DESCRIPTION:Festivo nacional
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2026-12-25@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20261225
 DTEND;VALUE=DATE:20261226
 TRANSP:TRANSPARENT
@@ -281,7 +299,7 @@ DESCRIPTION:Festivo nacional
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2027-01-01@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 TRANSP:TRANSPARENT
@@ -290,7 +308,7 @@ DESCRIPTION:Festivo nacional
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2027-01-06@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 TRANSP:TRANSPARENT
@@ -299,7 +317,7 @@ DESCRIPTION:Festivo nacional
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2027-03-19@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270319
 DTEND;VALUE=DATE:20270320
 TRANSP:TRANSPARENT
@@ -308,7 +326,7 @@ DESCRIPTION:Festivo en la Comunidad de Madrid
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2027-03-25@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270325
 DTEND;VALUE=DATE:20270326
 TRANSP:TRANSPARENT
@@ -317,7 +335,7 @@ DESCRIPTION:Festivo en la Comunidad de Madrid
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2027-03-26@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270326
 DTEND;VALUE=DATE:20270327
 TRANSP:TRANSPARENT
@@ -326,7 +344,7 @@ DESCRIPTION:Festivo nacional
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2027-05-01@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270501
 DTEND;VALUE=DATE:20270502
 TRANSP:TRANSPARENT
@@ -335,7 +353,7 @@ DESCRIPTION:Festivo nacional
 END:VEVENT
 BEGIN:VEVENT
 UID:fest-2027-05-15@madridpatina
-DTSTAMP:20261221T120004Z
+DTSTAMP:20261221T122654Z
 DTSTART;VALUE=DATE:20270515
 DTEND;VALUE=DATE:20270516
 TRANSP:TRANSPARENT

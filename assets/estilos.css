@@ -2126,6 +2126,7 @@ a.pv-eq { color: inherit; } a.pv-eq:hover .pv-n { text-decoration: underline; }
 .pa-ofi { text-align: center; font-size: 13px; font-weight: 600; color: #FFB347; }
 .jm-ofi { font-size: 12px; font-weight: 600; color: #FFB347; text-align: center; }
 .eq-t-ofi { font-size: 11px; font-weight: 700; color: #FFB347; }
+.eq-t-prev { font-size: 11px; font-weight: 700; color: #A6A6AD; text-transform: uppercase; letter-spacing: .06em; }   /* a más de 14 días: fecha prevista */
 .lg-clas-nota, .eq-clas-nota { margin-top: 12px; }
 .pa-bot { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 @media (min-width: 721px) { .pa-score { font-size: 120px; } .pa-frase { font-size: 18px; } }
