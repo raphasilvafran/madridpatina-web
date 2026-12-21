@@ -241,6 +241,11 @@
   const cargarVuelta = () => vueP || (vueP = fetch('data/vuelta.json?v=' + verDatos()).then(r => (r.ok ? r.json() : null))
     .then(d => (VUE = d && d.ligas ? d : { ligas: {} })).catch(() => { vueP = null; return (VUE = { ligas: {}, fallo: true }); }));
   const vueVer = lid => { const V = VUE && VUE.ligas[lid]; return V && (V.estado !== 'previa' || esAdmin()) ? V : null; };
+  // el final de temporada de cada liga (data/temporada.json, del mismo guion): igual que la mitad
+  let TMP = null, tmpP = null;
+  const cargarTemp = () => tmpP || (tmpP = fetch('data/temporada.json?v=' + verDatos()).then(r => (r.ok ? r.json() : null))
+    .then(d => (TMP = d && d.ligas ? d : { ligas: {} })).catch(() => { tmpP = null; return (TMP = { ligas: {}, fallo: true }); }));
+  const tmpVer = lid => { const V = TMP && TMP.ligas[lid]; return V && (V.estado !== 'previa' || esAdmin()) ? V : null; };
   // nombre y primer apellido, con un solo nombre de pila («Rafael Silva», «Andrés Del Valle»)
   const nomCorto = (p, real) => { if (!p) return ''; if (!real) { const ap = apodoDe(p); if (ap) return ap; } const w = (p.apellidos || '').split(' ').filter(Boolean), o = [];
     for (const x of w) { o.push(x); if (!PART.has(x.toLowerCase()) || o.length === w.length) break; }
@@ -1224,9 +1229,9 @@
         <span class="lg-lid-c"><span class="lg-lid-n"><b${x.nuestro ? ' class="nos"' : ''}>${esc(nomCorto(x))}</b><span>${esc(largoEq(x.equipo, L.id))}</span></span><b class="cifra">${esc(f(x))}</b></span>
         ${u && ui > 0 ? `<span class="lg-lid-us">El mejor de los nuestros: ${esc(nomCorto(u))}, ${ui + 1}º con ${esc(f(u))}</span>` : ''}</${h ? 'a' : 'div'}>`; }).join('');
   function vLiga2(id, sub, jn) {
-    if (!LG_PEDIDO && (!MAPA || !PRON || !VUE)) {
+    if (!LG_PEDIDO && (!MAPA || !PRON || !VUE || !TMP)) {
       LG_PEDIDO = true; const h = location.hash;
-      Promise.all([cargarMapa(), cargarPron(), cargarVuelta()]).then(() => { if (location.hash === h) render(); });
+      Promise.all([cargarMapa(), cargarPron(), cargarVuelta(), cargarTemp()]).then(() => { if (location.hash === h) render(); });
       return '<div class="carga" role="status" aria-label="Cargando"><div class="sk" style="height:220px;margin-top:24px"></div><div class="carga-tarjetas"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>';
     }
     const L = lgOf(id) || A.ligas[0]; S.lg = L.id;
@@ -1249,7 +1254,10 @@
     const archivo = `<a class="archivo" href="${hPre(hayPre ? L.id : 'club')}"><div><div class="etq">Pretemporada ${esc(A.temporada)}</div><div class="h2">Antes de empezar</div><div class="sub">${hayPre ? (L.pre.equipos.some(e => e.tipo === 'sube' || e.tipo === 'baja' || e.tipo === 'nuevo') ? 'Ascensos, descensos y quién ha cambiado de equipo' : 'Quién ha llegado y quién se ha ido') : 'Cómo llegaba cada uno de nuestros equipos'}</div></div><span class="ir">Ver</span></a>`;
     // la primera vuelta: en cuanto los nuestros acaban la ida (antes, solo con las herramientas del club)
     const VL = vueVer(L.id);
-    const tVuelta = VL ? `<a class="archivo vu-arch" href="${hLg(L.id, 'ida')}"><div><div class="etq">Primera vuelta ${esc(A.temporada)}${VL.estado === 'previa' ? ' · vista previa' : VL.estado === 'provisional' ? ' · provisional' : ''}</div><div class="h2">A mitad de liga</div><div class="sub">La clasificación de la ida, las cifras y dónde puede acabar cada equipo</div></div><span class="ir">Ver</span></a>` : '';
+    const estT = x => (x.estado === 'previa' ? ' · vista previa' : x.estado === 'provisional' ? ' · provisional' : '');
+    const tVuelta = VL ? `<a class="archivo vu-arch" href="${hLg(L.id, 'ida')}"><div><div class="etq">Primera vuelta ${esc(A.temporada)}${estT(VL)}</div><div class="h2">Mitad de liga</div><div class="sub">La clasificación de la ida, las cifras y dónde puede acabar cada equipo</div></div><span class="ir">Ver</span></a>` : '';
+    const VF = tmpVer(L.id);
+    const tFinal = VF ? `<a class="archivo vu-arch fin" href="${hLg(L.id, 'temporada')}"><div><div class="etq">Temporada ${esc(A.temporada)}${estT(VF)}</div><div class="h2">Final de temporada</div><div class="sub">Cómo ha acabado la liga y si acertamos a mitad de temporada</div></div><span class="ir">Ver</span></a>` : '';
     const T = pestanas('liga', [['clas', 'Clasificación'], ['jor', 'Jornadas'], ['evo', 'Evolución'], ['mapa', 'Mapa'], ['ac', '¿Acertamos?']], 'clas');
 
     // Clasificación: G y P con los penaltis (victoria 3, ganar en penaltis 2, perder en penaltis 1) y la barra de puntos
@@ -1366,80 +1374,107 @@
           <div class="tarjeta ac-q"><span class="etq">3 · ¿Mejor que ir con el de arriba?</span><div class="ac-q3"><div class="nos"><b class="cifra">${a3}</b><span>nuestro pronóstico</span></div><div><b class="cifra">${b3}</b><span>el que va por delante</span></div></div><span class="ac-q-t">${q3t}</span></div></div>
         <div class="ac-lista-w"><h2 class="h2">Partido a partido</h2><div class="ac-lista">${lista}</div>${fuera ? `<div class="pv-nota">${fuera}</div>` : ''}</div>`;
     }
-    return `<div class="liga2"><div class="lg-arriba">${hero}${pills}</div>${tVuelta ? `<div class="lg-arch">${tVuelta}${archivo}</div>` : archivo}${T.nav}${T.panel('clas', pClas)}${T.panel('jor', pJor)}${T.panel('evo', pEvo)}${T.panel('mapa', pMapa + comoL('mapa'))}${T.panel('ac', pAc + comoL('probabilidad'))}</div>`;
+    return `<div class="liga2"><div class="lg-arriba">${hero}${pills}</div>${tVuelta || tFinal ? `<div class="lg-arch${tVuelta && tFinal ? ' tres' : ''}">${tFinal}${tVuelta}${archivo}</div>` : archivo}${T.nav}${T.panel('clas', pClas)}${T.panel('jor', pJor)}${T.panel('evo', pEvo)}${T.panel('mapa', pMapa + comoL('mapa'))}${T.panel('ac', pAc + comoL('probabilidad'))}</div>`;
   }
-  /* ── Primera vuelta (#/liga/{id}/ida, de data/vuelta.json): lo que ha pasado en la ida y lo que puede pasar en la vuelta.
-     Sale sola cuando los nuestros acaban su ida; antes («previa»), solo con las herramientas del club activadas ── */
+  /* ── Mitad de liga (#/liga/{id}/ida, de data/vuelta.json): lo que ha pasado en la ida y lo que puede pasar en la vuelta;
+     y final de temporada (#/liga/{id}/temporada, de data/temporada.json). Salen solos al acabar su última jornada en el
+     calendario; antes («previa»), solo con las herramientas del club activadas ── */
   const nDe = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
   const ordV = n => n + '.º';
   const miles = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
   const pctTxt = q => (q < .005 ? 'menos del 1\u00A0%' : Math.round(q * 100) + '\u00A0%');
   const RES_IDA = { V: ['Victoria', 'v', 'V'], VP: ['Victoria en los penaltis', 'v', 'V·P'], DP: ['Derrota en los penaltis', 'd', 'D·P'], D: ['Derrota', 'd', 'D'] };
-  function vVuelta(id) {
-    if (!VUE || !PRON) { const h = location.hash; Promise.all([cargarVuelta(), cargarPron()]).then(() => { if (location.hash === h) render(); });
-      return '<div class="carga" role="status" aria-label="Cargando"><div class="sk" style="height:220px;margin-top:24px"></div><div class="carga-tarjetas"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>'; }
-    const L = lgOf(id) || A.ligas[0]; S.lg = L.id;
-    const V = VUE.ligas[L.id], volver = [['Volver a la liga', hLg(L.id)]];
-    if (!V) return casoHtml('Ligas · Primera vuelta', VUE.fallo ? 'No hemos podido cargarla' : 'Todavía no está', VUE.fallo ? 'Vuelve a intentarlo dentro de un momento.' : 'La página de la primera vuelta de esta liga todavía no está preparada.', 'IDA', 'neutro', volver);
-    const hoy = hoyISO(), nos = V.nuestros || [], varios = nos.length > 1, nomN = nos.map(x => mpCortoN(x.equipo, L.id)).join(' y ');
-    const uN = V.pendientes.filter(p => p.nuestro).map(p => p.fecha).filter(Boolean).sort().pop();
-    if (V.estado === 'previa' && !esAdmin())
-      return casoHtml('Ligas · Primera vuelta', 'La ida todavía no ha acabado', `Sale cuando ${nomN} ${varios ? 'jueguen' : 'juegue'} su último partido de la ida${uN ? ', el ' + fdLarga(uN) : ''}.`, 'IDA', 'neutro', volver);
-    const eqN = n => esc(mpCortoN(n, L.id));
-    const calDe = (j, lo, vi) => (L.cal || []).find(c => c.j === j && c.local === lo && c.visitante === vi);
+  const diasMas = (iso, n) => { const [y, m, d] = iso.split('-').map(Number), x = new Date(y, m - 1, d + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  /* La mitad (#/liga/<id>/ida, vuelta.json) y el final de temporada (#/liga/<id>/temporada, temporada.json) de cada liga
+     (scripts/reporte/vuelta.py). Lo común: cuándo sale, qué falta, los partidos de los nuestros, las cifras y los jugadores */
+  const TRAMO = {
+    ida: { tit: 'Mitad de liga', etq: 'IDA', de: ' de la ida', todo: 'la ida', jug: 'Jugadores de la ida', cl: 'Clasificación de la ida' },
+    temporada: { tit: 'Final de temporada', etq: 'FINAL', de: '', todo: 'la temporada', jug: 'Jugadores de la temporada', cl: 'Clasificación final' } };
+  const tramoCtx = (L, V) => {
+    const eqN = n => esc(mpCortoN(n, L.id)), calDe = (j, lo, vi) => (L.cal || []).find(c => c.j === j && c.local === lo && c.visitante === vi);
     const hrefP = (j, lo, vi) => { const c = calDe(j, lo, vi); return c && c.mid && A.partidos[c.mid] ? hM(c.mid) : hPar(L.id, j, lo, vi); };
-
-    // arriba: qué es y en qué estado está (vista previa, provisional con lo que falta, o completa)
-    const partTxt = p => `${eqN(p.local)} – ${eqN(p.visitante)} (J${p.j}${p.fecha ? ', ' + esc(fdLarga(p.fecha)) + (p.fecha < hoy ? ': falta el resultado' : '') : ''})`;
-    const nP = V.pendientes.length, falta = nP ? `Falta${nP > 1 ? 'n' : ''} ${nDe(nP, 'partido', 'partidos')} de la ida: ${V.pendientes.map(partTxt).join('; ')}.` : '';
-    const aviso = V.estado === 'previa'
-      ? `<div class="vu-aviso" role="note"><span class="chip ambar">VISTA PREVIA</span><p>Solo la ves con las herramientas del club activadas. Se publica sola cuando ${esc(nomN)} ${varios ? 'acaben' : 'acabe'} su ida${uN ? ' (' + esc(fdLarga(uN)) + ')' : ''}. ${falta}</p></div>`
-      : V.estado === 'provisional' ? `<div class="vu-aviso" role="note"><span class="chip ambar">PROVISIONAL</span><p>${falta} La página se pone al día sola cuando se juegue${nP > 1 ? 'n' : ''}.</p></div>`
-        : `<div class="vu-aviso ok" role="note"><span class="chip v">COMPLETA</span><p>Ya se han jugado los ${V.total} partidos de la ida.</p></div>`;
-    const hero = `<div class="vu-hero"><span class="etq">${esc((L.categoria || '').toUpperCase())} · ${esc(A.temporada)} · JORNADAS 1 A ${V.ida}</span><h1 class="h1">Primera vuelta</h1>
-      <p class="pre-p">${esc(L.nombre)}: lo que ha pasado en la ida y lo que puede pasar en la vuelta.</p>${aviso}</div>`;
-
-    // 01 · nuestra ida, partido a partido, y frente a la de la temporada pasada
-    const nuestraHtml = x => {
-      const tiles = x.partidos.map(p => { const [rt, rc, rx] = RES_IDA[p.res];
-        return `<a class="vu-p ${rc}" href="${hrefP(p.j, p.local, p.visitante)}"><span class="etq">J${p.j} · ${p.casa ? 'en casa' : 'fuera'}</span><span class="vu-p-e">${escL(p.rival, 24)}<b>${eqN(p.rival)}</b></span>
-          <span class="vu-p-r"><span class="cifra">${p.gf}–${p.gc}</span><span class="chip ${rc}" aria-hidden="true">${rx}</span><span class="sr-only">${rt}</span></span></a>`; })
-        .concat(V.pendientes.filter(p => p.local === x.equipo || p.visitante === x.equipo).map(p => { const casa = p.local === x.equipo, riv = casa ? p.visitante : p.local;
-          return `<a class="vu-p pend" href="${hrefP(p.j, p.local, p.visitante)}"><span class="etq">J${p.j} · ${casa ? 'en casa' : 'fuera'}</span><span class="vu-p-e">${escL(riv, 24)}<b>${eqN(riv)}</b></span>
-            <span class="vu-p-r"><span class="pv-nota">${p.fecha ? esc(fd(p.fecha)) : 'Por fijar'}</span><span class="chip neutro">POR JUGAR</span></span></a>`; })).join('');
-      const g = x.v + x.vp, pp = x.d + x.dp;
-      const ks = `<div class="an-ks vu-ks">${anK('Puntos', x.pts, `en ${nDe(x.pj, 'partido', 'partidos')}${x.ppp != null ? ' · ' + dec(x.ppp.toFixed(2)) + ' por partido' : ''}`)}${anK('Puesto en la ida', ordV(x.puesto), 'de ' + V.clasif.length)}
-        ${anK('Ganados', g, x.vp ? nDe(x.vp, 'en los penaltis', 'en los penaltis') : '', '#3DD27E')}${anK('Perdidos', pp, x.dp ? nDe(x.dp, 'en los penaltis', 'en los penaltis') : '')}${anK('Goles', x.gf + '–' + x.gc, 'a favor y en contra')}</div>`;
-      const P = x.pasada;
-      let cmp = '';
-      if (P && P.pj && x.pj) {
-        const barra = (t, v, sub, us) => `<div class="vu-cmp-f${us ? ' nos' : ''}"><span class="vu-cmp-t">${esc(t)}</span><span class="vu-cmp-b" aria-hidden="true"><i style="width:${(Math.min(3, v) / 3 * 100).toFixed(1)}%"></i></span><b class="cifra">${dec(v.toFixed(2))}</b><span class="vu-cmp-s">${sub}</span></div>`;
-        const d = Math.round((x.ppp - P.ppp) * 100) / 100, otraN = P.final && P.final.de !== V.clasif.length;
-        cmp = `<div class="vu-cmp"><h4 class="lab">Puntos por partido, frente a la ida de la temporada pasada</h4>${barra(A.temporada, x.ppp, `${x.pts} puntos en ${x.pj}`, true)}${barra(P.temporada, P.ppp, `${P.pts} puntos en ${P.pj}`)}
-          <p class="pv-nota">${d ? `Este año, ${d > 0 ? '+' : '−'}${dec(Math.abs(d).toFixed(2))} puntos por partido. ` : 'Los mismos puntos por partido. '}${P.misma ? 'La pasada, en la misma liga' : 'La pasada, en la ' + esc(P.liga)}${otraN ? `, eran ${P.final.de} equipos y ${nDe(P.pj, 'partido', 'partidos')} en la ida; ahora son ${V.clasif.length} equipos: por eso se compara por partido` : ''}.${P.final ? ` Acabó ${ordV(P.final.puesto)} de ${P.final.de} con ${P.final.pts} puntos.` : ''}</p></div>`;
-      }
-      return `<div class="vu-b"><h3 class="h2">Nuestra ida${varios ? ' · ' + eqN(x.equipo) : ''}</h3>${ks}<div class="vu-ps">${tiles}</div>${x.descansa.length ? `<p class="pv-nota">Jornada de descanso: ${x.descansa.map(j => 'J' + j).join(' y ')}.</p>` : ''}${cmp}</div>`;
-    };
-
-    // la clasificación de la ida, la liga en cifras y los jugadores de la ida
-    const tabla = tablaLg(L, V.clasif, `Solo los partidos de las jornadas 1 a ${V.ida}. G y P cuentan los penaltis: victoria 3 puntos, ganar en penaltis 2, perder en penaltis 1. A igualdad de puntos, la diferencia de goles.${nP ? ' Con partidos por jugar, no todos llevan los mismos.' : ''}`);
-    const C = V.cifras, mt = p => `${eqN(p.local)} ${p.gl}–${p.gv} ${eqN(p.visitante)} · J${p.j}`;
-    const cifras = C ? `<div class="an-ks vu-ks">${[
-      anK('Goles por partido', dec(C.gpp), `${C.goles} en ${C.partidos} partidos`),
-      anK('Gana el local', Math.round(C.gana_local / C.partidos * 100) + ' %', `${C.gana_local} de ${C.partidos} · el visitante ${C.gana_visitante} · a penaltis ${C.penaltis}`),
-      anK('Mayor goleada', C.goleada.gl + '–' + C.goleada.gv, mt(C.goleada)),
-      anK('Más goles', C.mas_goles.gl + C.mas_goles.gv, mt(C.mas_goles)),
-      C.ataque ? anK('Mejor ataque', dec((C.ataque.gf / C.ataque.pj).toFixed(1)), `goles por partido · ${eqN(C.ataque.equipo)} (${C.ataque.gf} en ${C.ataque.pj})`) : '',
-      C.defensa ? anK('Mejor defensa', dec((C.defensa.gc / C.defensa.pj).toFixed(1)), `encajados por partido · ${eqN(C.defensa.equipo)} (${C.defensa.gc} en ${C.defensa.pj})`) : '',
-      C.remontadas.vistos ? anK('Remontadas', C.remontadas.n, C.remontadas.mayor ? `La mayor: ${eqN(C.remontadas.mayor.ganador)}, que llegó a perder por ${C.remontadas.mayor.desventaja} (${mt(C.remontadas.mayor)})` : 'Nadie ha remontado') : ''].join('')}</div>
-      ${C.remontadas.vistos < C.partidos ? `<p class="pv-nota">Remontadas: en los ${C.remontadas.vistos} partidos con todos los goles en el acta.</p>` : ''}` : '<p class="pv-nota">Todavía no se ha jugado ningún partido.</p>';
+    return { eqN, hrefP };
+  };
+  // cuándo sale: al acabar la última jornada del tramo; si falta algún resultado de esos días, hasta `espera` días después
+  const saleTxt = (V, t) => (V.fin && hoyISO() <= V.fin ? `cuando acabe la ${t === 'ida' ? 'jornada ' + V.ida : 'última jornada'}, el ${fdLarga(V.fin)}`
+    : V.fin ? `en cuanto lleguen los resultados de la última jornada, como tarde el ${fdLarga(diasMas(V.fin, V.espera + 1))}` : 'cuando acabe');
+  // un partido que falta; con `motivo`, dice por qué (en la vista previa ya va en una lista de aplazados o sin resultado)
+  const partTxt = (p, eqN, motivo) => `${eqN(p.local)} – ${eqN(p.visitante)} (J${p.j}${p.motivo === 'sin_fecha' || !p.fecha ? ', sin fecha' : p.motivo === 'aplazado' ? (motivo ? ', aplazado al ' : ', al ') + esc(fdLarga(p.fecha))
+    : ', ' + esc(fdLarga(p.fecha)) + (motivo && p.motivo === 'sin_resultado' ? ': falta el resultado' : '')})`;
+  // en la vista previa, lo que queda por jugar en su fecha (solo cuántos) y, aparte, lo aplazado, sin fecha o sin resultado;
+  // ya publicada, todo lo que falta
+  const faltaTr = (V, t, eqN) => {
+    const D = TRAMO[t], de = m => V.pendientes.filter(p => p.motivo === m), lst = (xs, m) => xs.map(p => partTxt(p, eqN, m)).join('; ');
+    if (V.estado !== 'previa') { const n = V.pendientes.length; return n ? `Falta${n > 1 ? 'n' : ''} ${nDe(n, 'partido', 'partidos')}${D.de}: ${lst(V.pendientes, true)}.` : ''; }
+    const pj = de('por_jugar'), ap = de('aplazado').concat(de('sin_fecha')), sr = de('sin_resultado');
+    return [pj.length ? `Queda${pj.length > 1 ? 'n' : ''} ${nDe(pj.length, 'partido', 'partidos')}${D.de} por jugar.` : '', ap.length ? `${ap.length > 1 ? 'Aplazados' : 'Aplazado'}: ${lst(ap)}.` : '',
+      sr.length ? `Sin resultado todavía: ${lst(sr)}.` : ''].filter(Boolean).join(' ');
+  };
+  const avisoTramo = (V, t, eqN) => {
+    const D = TRAMO[t], falta = faltaTr(V, t, eqN), n = V.pendientes.length;
+    return V.estado === 'previa'
+      ? `<div class="vu-aviso" role="note"><span class="chip ambar">VISTA PREVIA</span><p>Solo la ves con las herramientas del club activadas. Se publica sola ${esc(saleTxt(V, t))}. ${falta}</p></div>`
+      : V.estado === 'provisional' ? `<div class="vu-aviso" role="note"><span class="chip ambar">PROVISIONAL</span><p>${falta} La página se pone al día sola cuando se juegue${n > 1 ? 'n' : ''}.</p></div>`
+        : `<div class="vu-aviso ok" role="note"><span class="chip v">COMPLETA</span><p>Ya se han jugado los ${V.total} partidos${D.de}.</p></div>`;
+  };
+  const tramoCaso = (V, t, volver) => casoHtml('Ligas · ' + TRAMO[t].tit, t === 'ida' ? 'La ida todavía no ha acabado' : 'La temporada todavía no ha acabado', `Sale ${saleTxt(V, t)}.`, TRAMO[t].etq, 'neutro', volver);
+  // los partidos de uno de los nuestros (con resultado y por jugar), en baldosas
+  const tilesTramo = (V, x, C) => x.partidos.map(p => { const [rt, rc, rx] = RES_IDA[p.res];
+    return `<a class="vu-p ${rc}" href="${C.hrefP(p.j, p.local, p.visitante)}"><span class="etq">J${p.j} · ${p.casa ? 'en casa' : 'fuera'}</span><span class="vu-p-e">${escL(p.rival, 24)}<b>${C.eqN(p.rival)}</b></span>
+      <span class="vu-p-r"><span class="cifra">${p.gf}–${p.gc}</span><span class="chip ${rc}" aria-hidden="true">${rx}</span><span class="sr-only">${rt}</span></span>${p.pista ? `<span class="vu-p-pista">En pista, ${p.pista[0]}–${p.pista[1]}</span>` : ''}</a>`; });
+  const tilesPend = (V, x, C, desde) => V.pendientes.filter(p => (p.local === x.equipo || p.visitante === x.equipo) && (desde == null || (desde ? p.j > V.ida : p.j <= V.ida))).map(p => { const casa = p.local === x.equipo, riv = casa ? p.visitante : p.local;
+    return `<a class="vu-p pend" href="${C.hrefP(p.j, p.local, p.visitante)}"><span class="etq">J${p.j} · ${casa ? 'en casa' : 'fuera'}</span><span class="vu-p-e">${escL(riv, 24)}<b>${C.eqN(riv)}</b></span>
+      <span class="vu-p-r"><span class="pv-nota">${p.fecha ? esc(fd(p.fecha)) : 'Por fijar'}</span><span class="chip neutro">${p.motivo === 'aplazado' ? 'APLAZADO' : p.motivo === 'sin_resultado' ? 'SIN RESULTADO' : 'POR JUGAR'}</span></span></a>`; });
+  const notaPista = ps => (ps.some(p => p.pista) ? '<p class="pv-nota">En cantera cuenta el resultado que da la FMP; cuando no es el de pista, se indica debajo.</p>' : '');
+  const ksTramo = (V, x, puestoT, puestoSub) => { const g = x.v + x.vp, pp = x.d + x.dp;
+    return `<div class="an-ks vu-ks">${anK('Puntos', x.pts, `en ${nDe(x.pj, 'partido', 'partidos')}${x.ppp != null ? ' · ' + dec(x.ppp.toFixed(2)) + ' por partido' : ''}`)}${anK(puestoT, ordV(x.puesto), puestoSub || 'de ' + V.clasif.length)}
+      ${anK('Ganados', g, x.vp ? nDe(x.vp, 'en los penaltis', 'en los penaltis') : '', '#3DD27E')}${anK('Perdidos', pp, x.dp ? nDe(x.dp, 'en los penaltis', 'en los penaltis') : '')}${anK('Goles', x.gf + '–' + x.gc, 'a favor y en contra')}</div>`; };
+  const barraPP = (t, v, sub, us) => `<div class="vu-cmp-f${us ? ' nos' : ''}"><span class="vu-cmp-t">${esc(t)}</span><span class="vu-cmp-b" aria-hidden="true"><i style="width:${(Math.min(3, v) / 3 * 100).toFixed(1)}%"></i></span><b class="cifra">${dec(v.toFixed(2))}</b><span class="vu-cmp-s">${sub}</span></div>`;
+  const difPP = d => (d ? `${d > 0 ? '+' : '−'}${dec(Math.abs(d).toFixed(2))} puntos por partido` : 'los mismos puntos por partido');
+  // frente a la temporada pasada (solo sénior): puntos por partido, que el número de equipos puede cambiar
+  const cmpPasada = (V, x, P, t) => {
+    if (!P || !P.pj || !x.pj) return '';
+    const d = Math.round((x.ppp - P.ppp) * 100) / 100, otraN = P.final && P.final.de !== V.clasif.length, T = TRAMO[t];
+    return `<div class="vu-cmp"><h4 class="lab">Puntos por partido, frente a ${t === 'ida' ? 'la ida de ' : ''}la temporada pasada</h4>${barraPP(A.temporada, x.ppp, `${x.pts} puntos en ${x.pj}`, true)}${barraPP(P.temporada, P.ppp, `${P.pts} puntos en ${P.pj}`)}
+      <p class="pv-nota">Este año, ${difPP(d)}. ${P.misma ? 'La pasada, en la misma liga' : 'La pasada, en la ' + esc(P.liga)}${otraN ? `, eran ${P.final.de} equipos y ${nDe(P.pj, 'partido', 'partidos')} en ${T.todo}; ahora son ${V.clasif.length} equipos: por eso se compara por partido` : ''}.${P.final ? ` Acabó ${ordV(P.final.puesto)} de ${P.final.de} con ${P.final.pts} puntos.` : ''}</p></div>`;
+  };
+  const cifrasTramo = (V, C) => { const X = V.cifras, mt = p => `${C.eqN(p.local)} ${p.gl}–${p.gv} ${C.eqN(p.visitante)} · J${p.j}`;
+    return X ? `<div class="an-ks vu-ks">${[
+      anK('Goles por partido', dec(X.gpp), `${X.goles} en ${X.partidos} partidos`),
+      anK('Gana el local', Math.round(X.gana_local / X.partidos * 100) + '\u00A0%', `${X.gana_local} de ${X.partidos} · el visitante ${X.gana_visitante} · a penaltis ${X.penaltis}`),
+      anK('Mayor goleada', X.goleada.gl + '–' + X.goleada.gv, mt(X.goleada)),
+      anK('Más goles', X.mas_goles.gl + X.mas_goles.gv, mt(X.mas_goles)),
+      X.ataque ? anK('Mejor ataque', dec((X.ataque.gf / X.ataque.pj).toFixed(1)), `goles por partido · ${C.eqN(X.ataque.equipo)} (${X.ataque.gf} en ${X.ataque.pj})`) : '',
+      X.defensa ? anK('Mejor defensa', dec((X.defensa.gc / X.defensa.pj).toFixed(1)), `encajados por partido · ${C.eqN(X.defensa.equipo)} (${X.defensa.gc} en ${X.defensa.pj})`) : '',
+      X.remontadas.vistos ? anK('Remontadas', X.remontadas.n, X.remontadas.mayor ? `La mayor: ${C.eqN(X.remontadas.mayor.ganador)}, que llegó a perder por ${X.remontadas.mayor.desventaja} (${mt(X.remontadas.mayor)})` : 'Nadie ha remontado') : ''].join('')}</div>
+      ${X.remontadas.vistos < X.partidos ? `<p class="pv-nota">Remontadas: en los ${X.remontadas.vistos} partidos con todos los goles en el acta.</p>` : ''}` : '<p class="pv-nota">Todavía no se ha jugado ningún partido.</p>'; };
+  const jugadoresTramo = (L, V, t) => {
     const J = V.jugadores || {}, JN = J.nuestros || {}, lid = lideresHtml(L, J.liga, true);
-    const filaN = (t, xs, f) => (xs && xs.length ? `<div class="vu-nos-f"><span class="etq">${t}</span><span>${xs.slice(0, 3).map(x => { const h = hP(kOf(x.nombre, x.apellidos));
+    const filaN = (tt, xs, f) => (xs && xs.length ? `<div class="vu-nos-f"><span class="etq">${tt}</span><span>${xs.slice(0, 3).map(x => { const h = hP(kOf(x.nombre, x.apellidos));
       return (h ? `<a href="${h}">` : '<b>') + esc(nomCorto(x)) + (h ? '</a>' : '</b>') + ' ' + esc(f(x)); }).join(' · ')}</span></div>` : '');
     const losN = [['Goles', JN.goleadores, x => x.goles], ['Asistencias', JN.asistentes, x => x.asistencias], ['Porteros · % de paradas', JN.porteros, x => dec((+x.pct_paradas || 0).toFixed(1)) + '\u00A0%'],
-      ['Sanciones', JN.sancionados, x => fmin(x.minutos)]].map(([t, xs, f]) => filaN(t, xs, f)).join('');
+      ['Sanciones', JN.sancionados, x => fmin(x.minutos)]].map(([tt, xs, f]) => filaN(tt, xs, f)).join('');
+    return lid || losN ? `<div class="vu-b"><h3 class="h2">${TRAMO[t].jug}</h3>${lid ? `<div class="lg-lids">${lid}</div>` : ''}${losN ? `<div class="vu-nos"><h4 class="lab">Los nuestros</h4>${losN}</div>` : ''}</div>` : '';
+  };
+  const secTramo = (n, id, tit, cuerpo) => `<section class="vu-sec" aria-labelledby="${id}"><div class="vu-sec-t"><span class="vu-n" aria-hidden="true">${n}</span><h2 class="h2" id="${id}">${tit}</h2></div>${cuerpo}</section>`;
+  const cargaTramo = '<div class="carga" role="status" aria-label="Cargando"><div class="sk" style="height:220px;margin-top:24px"></div><div class="carga-tarjetas"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>';
 
-    // 02 · lo que puede pasar: dónde acaba cada equipo (las simulaciones, congeladas al acabar nuestra ida)
+  function vVuelta(id) {
+    if (!VUE || !PRON || !TMP) { const h = location.hash; Promise.all([cargarVuelta(), cargarPron(), cargarTemp()]).then(() => { if (location.hash === h) render(); }); return cargaTramo; }
+    const L = lgOf(id) || A.ligas[0]; S.lg = L.id;
+    const V = VUE.ligas[L.id], volver = [['Volver a la liga', hLg(L.id)]];
+    if (!V) return casoHtml('Ligas · Mitad de liga', VUE.fallo ? 'No hemos podido cargarla' : 'Todavía no está', VUE.fallo ? 'Vuelve a intentarlo dentro de un momento.' : 'La página de la mitad de esta liga todavía no está preparada.', 'IDA', 'neutro', volver);
+    if (V.estado === 'previa' && !esAdmin()) return tramoCaso(V, 'ida', volver);
+    const C = tramoCtx(L, V), { eqN } = C, nos = V.nuestros || [], varios = nos.length > 1, nP = V.pendientes.length;
+    const hero = `<div class="vu-hero"><span class="etq">${esc((L.categoria || '').toUpperCase())} · ${esc(A.temporada)} · JORNADAS 1 A ${V.ida}</span><h1 class="h1">Mitad de liga</h1>
+      <p class="pre-p">${esc(L.nombre)}: lo que ha pasado en la ida y lo que puede pasar en la vuelta.</p>${avisoTramo(V, 'ida', eqN)}</div>`;
+
+    // 01 · nuestra ida, partido a partido, y frente a la de la temporada pasada
+    const nuestraHtml = x => `<div class="vu-b"><h3 class="h2">Nuestra ida${varios ? ' · ' + eqN(x.equipo) : ''}</h3>${ksTramo(V, x, 'Puesto en la ida')}<div class="vu-ps">${tilesTramo(V, x, C).concat(tilesPend(V, x, C)).join('')}</div>
+      ${notaPista(x.partidos)}${x.descansa.length ? `<p class="pv-nota">Jornada de descanso: ${x.descansa.map(j => 'J' + j).join(' y ')}.</p>` : ''}${cmpPasada(V, x, x.pasada, 'ida')}</div>`;
+    const tabla = tablaLg(L, V.clasif, `Solo los partidos de las jornadas 1 a ${V.ida}. G y P cuentan los penaltis: victoria 3 puntos, ganar en penaltis 2, perder en penaltis 1. A igualdad de puntos, la diferencia de goles.${nP ? ' Con partidos por jugar, no todos llevan los mismos.' : ''}`);
+
+    // 02 · lo que puede pasar: dónde acaba cada equipo (las simulaciones, congeladas al publicarse)
     const Pr = V.prob, N = V.clasif.length;
     const masProb = e => e.puestos.reduce((m, q, k) => (q > e.puestos[m] ? k : m), 0);
     const nosP = Pr.equipos.filter(e => ours(e.equipo)).map(e => { const i = masProb(e), lo = Math.max(0, i - 1), hi = Math.min(N - 1, i + 1), r = e.puestos.slice(lo, hi + 1).reduce((a, b) => a + b, 0);
@@ -1448,21 +1483,63 @@
     const hm = `<div class="vu-hm-w" role="region" aria-label="Probabilidad de cada puesto final" tabindex="0"><table class="vu-hm"><caption class="sr-only">Probabilidad, en %, de que cada equipo acabe en cada puesto, y puntos esperados al final</caption>
       <thead><tr><th scope="col" class="eq">Equipo</th>${Array.from({ length: N }, (_, i) => `<th scope="col">${i + 1}.º</th>`).join('')}<th scope="col" class="pt">Pts</th></tr></thead>
       <tbody>${Pr.equipos.map(e => `<tr${ours(e.equipo) ? ' class="nos"' : ''}><th scope="row" class="eq">${escL(e.equipo, 18)}<span class="l">${eqN(e.equipo)}</span><span class="c" aria-hidden="true">${esc(abr(e.equipo))}</span></th>${e.puestos.map(q => `<td style="--a:${Math.sqrt(q).toFixed(3)}">${celda(q)}</td>`).join('')}<td class="pt">${Math.round(e.pts)}</td></tr>`).join('')}</tbody></table></div>`;
-    const R = acDe(L.id).ok.filter(o => o.x.j <= V.ida), nA = R.filter(o => o.hit).length;
-    const intro = `<p class="pre-p">Hemos simulado ${miles(Pr.n)} veces lo que queda de liga: ${Pr.por_jugar} partidos, de la ida y de la vuelta. ${Pr.congelada ? `Se calculó el ${esc(fdLarga(Pr.hecho))}, al acabar nuestra ida, y ya no se toca: al final de la temporada veremos cuánto se acercó.` : 'En la vista previa se recalcula con cada actualización; se congelará cuando acabe nuestra ida.'}</p>`;
+    const R = acDe(L.id).ok.filter(o => o.x.j <= V.ida), nA = R.filter(o => o.hit).length, VF = tmpVer(L.id);
+    const intro = `<p class="pre-p">Hemos simulado ${miles(Pr.n)} veces lo que queda de liga: ${Pr.por_jugar} partidos, de la ida y de la vuelta. ${Pr.congelada
+      ? `Se calculó el ${esc(fdLarga(Pr.hecho))}, al acabar la jornada ${V.ida}, y ya no se toca: al final de la temporada se compara con lo que pasó${VF ? ` (<a href="${hLg(L.id, 'temporada')}">Final de temporada</a>)` : ''}.`
+      : `En la vista previa se recalcula con cada actualización; se congela al publicarse, ${esc(saleTxt(V, 'ida'))}.`}</p>`;
     const fiar = R.length ? `<p class="dest vu-fiar">En la ida, el favorito de nuestros pronósticos ganó ${nA} de ${R.length} partidos (${Math.round(nA / R.length * 100)}\u00A0%): son probabilidades, no certezas. <a href="${hLg(L.id, 'acertamos')}">Ver ¿Acertamos?</a></p>` : '';
     const modelo = 'Cómo se calcula: los goles de cada equipo en cada partido salen de una distribución de Poisson, con su ataque y la defensa del rival, sacados de los partidos de la ida y acercados a la media de la liga como si cada uno llevara 8 partidos normales más (así un resultado suelto no pesa de más). Sin factor campo. Si empatan, cada uno gana los penaltis la mitad de las veces. A igualdad de puntos, la diferencia de goles y los goles a favor. Es el mismo modelo de los pronósticos de cada partido.';
 
     return `<div class="vu">${hero}
-      <section class="vu-sec" aria-labelledby="vu-pasado"><div class="vu-sec-t"><span class="vu-n" aria-hidden="true">01</span><h2 class="h2" id="vu-pasado">Lo que ha pasado</h2></div>
-        ${nos.map(nuestraHtml).join('')}
-        <div class="vu-b"><h3 class="h2">Clasificación de la ida</h3>${tabla}</div>
-        <div class="vu-b"><h3 class="h2">La liga en cifras</h3>${cifras}</div>
-        ${lid || losN ? `<div class="vu-b"><h3 class="h2">Jugadores de la ida</h3>${lid ? `<div class="lg-lids">${lid}</div>` : ''}${losN ? `<div class="vu-nos"><h4 class="lab">Los nuestros</h4>${losN}</div>` : ''}</div>` : ''}
-      </section>
-      <section class="vu-sec" aria-labelledby="vu-futuro"><div class="vu-sec-t"><span class="vu-n" aria-hidden="true">02</span><h2 class="h2" id="vu-futuro">Lo que puede pasar</h2></div>
-        ${intro}${nosP}${hm}<p class="pv-nota">En % de las simulaciones; en blanco, menos del 0,5 %. Pts: los puntos esperados al final.</p>${fiar}<p class="pv-nota">${modelo}</p>
-      </section></div>`;
+      ${secTramo('01', 'vu-pasado', 'Lo que ha pasado', `${nos.map(nuestraHtml).join('')}
+        <div class="vu-b"><h3 class="h2">${TRAMO.ida.cl}</h3>${tabla}</div>
+        <div class="vu-b"><h3 class="h2">La liga en cifras</h3>${cifrasTramo(V, C)}</div>${jugadoresTramo(L, V, 'ida')}`)}
+      ${secTramo('02', 'vu-futuro', 'Lo que puede pasar', `${intro}${nosP}${hm}<p class="pv-nota">En % de las simulaciones; en blanco, menos del 0,5 %. Pts: los puntos esperados al final.</p>${fiar}<p class="pv-nota">${modelo}</p>`)}</div>`;
+  }
+
+  function vTemporada(id) {
+    if (!TMP || !PRON || !VUE) { const h = location.hash; Promise.all([cargarTemp(), cargarPron(), cargarVuelta()]).then(() => { if (location.hash === h) render(); }); return cargaTramo; }
+    const L = lgOf(id) || A.ligas[0]; S.lg = L.id;
+    const V = TMP.ligas[L.id], volver = [['Volver a la liga', hLg(L.id)]];
+    if (!V) return casoHtml('Ligas · Final de temporada', TMP.fallo ? 'No hemos podido cargarlo' : 'Todavía no está', TMP.fallo ? 'Vuelve a intentarlo dentro de un momento.' : 'El resumen de la temporada de esta liga todavía no está preparado.', 'FINAL', 'neutro', volver);
+    if (V.estado === 'previa' && !esAdmin()) return tramoCaso(V, 'temporada', volver);
+    const C = tramoCtx(L, V), { eqN } = C, nos = V.nuestros || [], varios = nos.length > 1, nP = V.pendientes.length, N = V.clasif.length, VM = vueVer(L.id);
+    const hero = `<div class="vu-hero"><span class="etq">${esc((L.categoria || '').toUpperCase())} · ${esc(A.temporada)} · JORNADAS 1 A ${V.jornadas}</span><h1 class="h1">Final de temporada</h1>
+      <p class="pre-p">${esc(L.nombre)}: cómo ha acabado la liga y cuánto se acercó lo que esperábamos a mitad de temporada.</p>${avisoTramo(V, 'temporada', eqN)}</div>`;
+
+    // 01 · nuestra temporada: partido a partido (la ida y la vuelta), la ida frente a la vuelta y frente a la temporada pasada
+    const nuestraHtml = x => {
+      const iv = x.ida && x.vuelta && x.ida.pj && x.vuelta.pj ? `<div class="vu-cmp"><h4 class="lab">Puntos por partido, la ida frente a la vuelta</h4>${barraPP('Ida', x.ida.ppp, `${x.ida.pts} puntos en ${x.ida.pj}`)}${barraPP('Vuelta', x.vuelta.ppp, `${x.vuelta.pts} puntos en ${x.vuelta.pj}`, true)}
+        <p class="pv-nota">En la vuelta, ${difPP(Math.round((x.vuelta.ppp - x.ida.ppp) * 100) / 100)} que en la ida. A mitad de liga iba ${ordV(x.puesto_ida)}; ${V.estado === 'completa' ? 'acabó' : 'va'} ${ordV(x.puesto)}.</p></div>` : '';
+      const ida = tilesTramo(V, { ...x, partidos: x.partidos.filter(p => p.j <= V.ida) }, C).concat(tilesPend(V, x, C, false)), vta = tilesTramo(V, { ...x, partidos: x.partidos.filter(p => p.j > V.ida) }, C).concat(tilesPend(V, x, C, true));
+      return `<div class="vu-b"><h3 class="h2">Nuestra temporada${varios ? ' · ' + eqN(x.equipo) : ''}</h3>${ksTramo(V, x, V.estado === 'completa' ? 'Puesto final' : 'Puesto', `de ${N} · a mitad de liga, ${ordV(x.puesto_ida)}`)}
+        ${ida.length ? `<h4 class="lab vu-ps-t">La ida · jornadas 1 a ${V.ida}</h4><div class="vu-ps">${ida.join('')}</div>` : ''}${vta.length ? `<h4 class="lab vu-ps-t">La vuelta · jornadas ${V.ida + 1} a ${V.jornadas}</h4><div class="vu-ps">${vta.join('')}</div>` : ''}
+        ${notaPista(x.partidos)}${iv}${cmpPasada(V, x, x.pasada, 'temporada')}</div>`;
+    };
+    const tabla = tablaLg(L, V.clasif, `Todos los partidos de la liga regular, jornadas 1 a ${V.jornadas}. G y P cuentan los penaltis: victoria 3 puntos, ganar en penaltis 2, perder en penaltis 1. A igualdad de puntos, la diferencia de goles.${nP ? ' Con partidos por jugar, no todos llevan los mismos.' : ''}`);
+
+    // 02 · ¿acertamos?: las probabilidades congeladas a mitad de liga frente a cómo ha acabado cada equipo
+    const Ac = V.acierto, R = acDe(L.id).ok, nA = R.filter(o => o.hit).length;
+    const fiar = R.length ? `<p class="dest vu-fiar">Partido a partido, el favorito de nuestros pronósticos ganó ${nA} de ${R.length} (${Math.round(nA / R.length * 100)}\u00A0%). <a href="${hLg(L.id, 'acertamos')}">Ver ¿Acertamos?</a></p>` : '';
+    let ac;
+    if (!Ac) ac = `<p class="pre-p">A mitad de liga simulamos dónde puede acabar cada equipo y esas probabilidades se congelan ${VM ? `(<a href="${hLg(L.id, 'ida')}">Mitad de liga</a>)` : `al acabar la jornada ${V.ida}`}. Cuando acabe la temporada, aquí se comparan con lo que pasó.</p>${fiar}`;
+    else {
+      const hoyTxt = V.estado === 'completa' ? '' : ' Con la clasificación de hoy: la liga todavía no ha acabado.';
+      const nosA = Ac.equipos.filter(e => e.nuestro).map(e => `<div class="vu-pr-nos"><b class="vu-pr-e">${eqN(e.equipo)}</b><p>Le dábamos un ${pctTxt(e.p_previsto)} de acabar <b>${ordV(e.previsto)}</b>; ${V.estado === 'completa' ? 'acabó' : 'va'} <b>${ordV(e.real)}</b>${e.real !== e.previsto ? `, que salía en el ${pctTxt(e.p_real)} de las simulaciones` : ''}. Esperábamos unos ${Math.round(e.pts)} puntos (entre ${e.rango[0]} y ${e.rango[1]}) y ${V.estado === 'completa' ? 'hizo' : 'lleva'} ${e.pts_real}.</p></div>`).join('');
+      const filas = Ac.equipos.map(e => `<tr${e.nuestro ? ' class="nos"' : ''}><th scope="row" class="eq">${escL(e.equipo, 18)}<span class="l">${eqN(e.equipo)}</span><span class="c" aria-hidden="true">${esc(abr(e.equipo))}</span></th>
+        <td>${ordV(e.previsto)}</td><td class="${e.real === e.previsto ? 'si' : Math.abs(e.real - e.previsto) <= 1 ? 'casi' : ''}">${ordV(e.real)}</td><td>${Math.round(e.p_real * 100)}</td><td>${Math.round(e.pts)}<span class="r"> (${e.rango[0]}–${e.rango[1]})</span></td><td class="${e.dentro ? 'si' : ''}">${e.pts_real}</td></tr>`).join('');
+      ac = `<p class="pre-p">A mitad de liga, el ${esc(fdLarga(Ac.hecho))}, simulamos ${miles(Ac.n)} veces lo que quedaba${VM ? ` (<a href="${hLg(L.id, 'ida')}">Mitad de liga</a>)` : ''}. Así ${V.estado === 'completa' ? 'ha acabado' : 'va'} cada equipo frente a lo que salía.${hoyTxt}</p>
+        <div class="an-ks vu-ks">${anK('Puesto exacto', `${Ac.exactos} de ${Ac.equipos.length}`, 'el más probable de cada equipo')}${anK('A un puesto o menos', `${Ac.cerca} de ${Ac.equipos.length}`, 'del más probable')}${anK('Puntos en el rango', `${Ac.dentro} de ${Ac.equipos.length}`, 'lo que salía en 8 de cada 10 simulaciones')}</div>
+        ${nosA}<div class="vu-hm-w" role="region" aria-label="Lo que salía a mitad de liga y lo que pasó" tabindex="0"><table class="vu-ac"><caption class="sr-only">De cada equipo: el puesto más probable a mitad de liga, el de verdad, la probabilidad que se le daba a ese puesto y los puntos esperados, con su rango, frente a los de verdad</caption>
+        <thead><tr><th scope="col" class="eq">Equipo</th><th scope="col">Salía</th><th scope="col">${V.estado === 'completa' ? 'Acabó' : 'Va'}</th><th scope="col">%</th><th scope="col">Pts esperados</th><th scope="col">Pts</th></tr></thead><tbody>${filas}</tbody></table></div>
+        <p class="pv-nota">Salía: el puesto más probable en las simulaciones. %: las veces que salía el puesto de verdad. En verde, lo que se acertó (el puesto exacto, o los puntos dentro del rango); en gris, el puesto a uno de distancia.</p>${fiar}`;
+    }
+
+    return `<div class="vu">${hero}
+      ${secTramo('01', 'vu-pasado', 'Lo que ha pasado', `${nos.map(nuestraHtml).join('')}
+        <div class="vu-b"><h3 class="h2">${TRAMO.temporada.cl}</h3>${tabla}</div>
+        <div class="vu-b"><h3 class="h2">La liga en cifras</h3>${cifrasTramo(V, C)}</div>${jugadoresTramo(L, V, 'temporada')}`)}
+      ${secTramo('02', 'vu-futuro', '¿Acertamos?', ac)}</div>`;
   }
   // jornadas: flechas anterior / siguiente sin recargar
   document.addEventListener('click', e => {
@@ -3901,7 +3978,7 @@
     if (v === 'niveles') return [['Ligas', '#/liga'], ['Nivel de las ligas']];
     if (v === 'nacional') return parts[1] === 'club' ? [['Ligas', '#/liga'], ['Liga nacional', '#/nacional'], [((HISTN && HISTN.clubes[parts[2]]) || {}).nombre || 'Club']] : [['Ligas', '#/liga'], ['Liga nacional']];
     if (v === 'liga') {
-      const L = lgOf(parts[1]) || A.ligas[0], sub = { evolucion: 'Evolución', mapa: 'Mapa', acertamos: '¿Acertamos?', ida: 'Primera vuelta' }[parts[2]], j = parts[2] === 'j' && parts[3];
+      const L = lgOf(parts[1]) || A.ligas[0], sub = { evolucion: 'Evolución', mapa: 'Mapa', acertamos: '¿Acertamos?', ida: 'Mitad de liga', temporada: 'Final de temporada' }[parts[2]], j = parts[2] === 'j' && parts[3];
       return sub || j ? [['Ligas', hLg(L.id)], [L.nombre, hLg(L.id)], [sub || 'Jornada ' + j]] : null;
     }
     if (v === 'partido' && parts.length >= 5) { const L = lgOf(parts[1]), c = L && (L.cal || []).find(x => x.j === +parts[2] && slugEq(x.local) === parts[3] && slugEq(x.visitante) === parts[4]);
@@ -3978,7 +4055,7 @@
     secAntes = sec;
     let html;
     if (v === 'equipo') html = vEquipo2(parts[1]);
-    else if (v === 'liga') html = parts[2] === 'ida' ? vVuelta(parts[1]) : vLiga2(parts[1], parts[2], parts[2] === 'j' ? parseInt(parts[3], 10) : null);
+    else if (v === 'liga') html = parts[2] === 'ida' ? vVuelta(parts[1]) : parts[2] === 'temporada' ? vTemporada(parts[1]) : vLiga2(parts[1], parts[2], parts[2] === 'j' ? parseInt(parts[3], 10) : null);
     else if (v === 'nacional') html = vNacional(parts[1], parts[2]);
     else if (v === 'niveles') html = vNiveles();
     else if (v === 'partido') html = rp ? (rp.c.mid && A.partidos[rp.c.mid] ? vPartido2(rp.c.mid) : vPrevia(rp.L, rp.c)) : vPartido2(parts[1]);
@@ -4033,7 +4110,7 @@
     if (introEl) animarAlCerrar = true; else animar(view);
     // el título de la pestaña dice qué página es (el jugador, el partido, el equipo o la liga)
     const pp = v === 'partido' && A.partidos[parts[1]], jj = v === 'jugador' && A.jugadores[parts[1]], ee = v === 'equipo' && A.equipos.find(x => x.id === parts[1]), ll = v === 'liga' && lgOf(parts[1]);
-    const det = jj ? corto(jj, true) : pp ? abr(pp.local) + ' ' + (pp.gl != null ? pp.gl + '–' + pp.gv : 'vs') + ' ' + abr(pp.visitante) : rp ? 'Previa · ' + etqEq(rp.c.local, rp.L.id, true) + ' – ' + etqEq(rp.c.visitante, rp.L.id, true) : ee ? tituloOf(ee) : ll ? (parts[2] === 'ida' ? 'Primera vuelta · ' : '') + ll.nombre : '';
+    const det = jj ? corto(jj, true) : pp ? abr(pp.local) + ' ' + (pp.gl != null ? pp.gl + '–' + pp.gv : 'vs') + ' ' + abr(pp.visitante) : rp ? 'Previa · ' + etqEq(rp.c.local, rp.L.id, true) + ' – ' + etqEq(rp.c.visitante, rp.L.id, true) : ee ? tituloOf(ee) : ll ? (parts[2] === 'ida' ? 'Mitad de liga · ' : parts[2] === 'temporada' ? 'Final de temporada · ' : '') + ll.nombre : '';
     const rsT = v === 'directo' && RS.m && RS.m.idp === parts[1] ? (parts[2] === 'resumen' ? 'Así fue · ' : RS.fase === 'fin' ? '' : 'En directo · ') + abr(RS.m.local) + ' ' + RS.m.gl + '–' + RS.m.gv + ' ' + abr(RS.m.visitante) : '';
     document.title = 'MADRIDPATINA · ' + (rsT || det || TITLES[v]);
     save({ route: location.hash, eq: S.eq, lg: S.lg });
@@ -6487,10 +6564,11 @@
       const c = view.querySelector('[data-bz-caja]'); if (c) c.innerHTML = buzonHtml();
     });
   }
-  /* ── Herramientas del club (#/admin): el buzón de apodos y los vídeos de cada partido. Se activa en cada móvil u ordenador
+  /* ── Herramientas del club (#/admin): un resumen arriba y cuatro secciones (lo pendiente, las vistas previas, nuestros
+     partidos con su banquillo y su vídeo, y este dispositivo). Se activa en cada móvil u ordenador
      una vez, con el PIN del club (se comprueba con el servicio: el del buzón); desde entonces sale el icono de la llave en
      la cabecera. Ocultar el icono no protege nada: cada herramienta sigue pidiendo el PIN al servicio. */
-  const ADM = { msg: '', pend: null, todos: false, revTodos: false };
+  const ADM = { msg: '', pend: null, todos: false, revTodos: false, revAmb: null };
   const esAdmin = () => !!leeLS('mp-admin', false) && !!leeLS('mp-pin', '');
   // datos para revisar (data/revisar.json, de scripts/reporte/revisar.py): lo que no cuadra en las ligas. Solo se pide con
   // las herramientas activadas. «Revisado» lo quita en este dispositivo; si cambia lo que dice, cambia su id y vuelve a salir
@@ -6505,19 +6583,26 @@
     if (!REV) { cargarRevisar().then(() => { if (REV) iconoAdmin(); }); return; }
     const n = revPendientes().length, t = 'Herramientas del club' + (n ? ` · ${n} ${n === 1 ? 'dato' : 'datos'} para revisar` : '');
     a.classList.toggle('con-revisar', n > 0); a.setAttribute('aria-label', t); a.title = t; };
+  // «Nuestros» / «Todos»: por defecto, los de nuestros equipos si queda alguno sin revisar
+  const revAmbito = () => ADM.revAmb || (revPendientes().some(x => x.nuestro) ? 'nos' : 'todos');
   function revisarHtml() {
-    if (!REV) { cargarRevisar().then(() => { if (location.hash.indexOf('#/admin') === 0) render(); }); return '<div class="sk" style="height:120px;margin-top:12px"></div>'; }
-    const vis = revVistos(), todos = REV.items, pend = todos.filter(x => !vis.has(x.id)), hechos = todos.length - pend.length;
+    if (!REV) { cargarRevisar().then(() => { if (location.hash.indexOf('#/admin') === 0) render(); }); return '<div class="sk" style="height:120px"></div>'; }
+    const vis = revVistos(), amb = revAmbito(), todos = REV.items.filter(x => amb === 'todos' || x.nuestro);
+    const pend = todos.filter(x => !vis.has(x.id)), hechos = todos.length - pend.length;
+    const nNos = REV.items.filter(x => x.nuestro && !vis.has(x.id)).length, nTod = REV.items.filter(x => !vis.has(x.id)).length;
+    const ambos = REV.items.some(x => x.nuestro) && REV.items.some(x => !x.nuestro);
     const lista = ADM.revTodos ? todos : pend, lgN = id => (lgOf(id) || {}).corto || id;
     const fila = x => { const hecho = vis.has(x.id);
       const quien = x.equipo ? esc(etqEq(x.equipo, x.liga)) : `${esc(etqEq(x.local, x.liga))} – ${esc(etqEq(x.visitante, x.liga))}`;
       const donde = [lgN(x.liga), x.j ? 'J' + x.j : '', x.fecha ? fd(x.fecha) : ''].filter(Boolean).join(' · ');
-      return `<div class="adm-r${x.nuestro ? ' nos' : ''}${hecho ? ' hecho' : ''}"><div class="adm-rt"><span class="adm-rk">${esc(x.titulo)}${hecho ? ' · revisado' : ''}</span><b>${quien}</b><span>${esc(donde)}</span><p>${esc(x.texto)}</p></div>
+      return `<div class="adm-r${x.nuestro ? ' nos' : ''}${hecho ? ' hecho' : ''}"><div class="adm-rt"><span class="adm-rk">${esc(x.titulo)}${hecho ? ' · revisado' : ''}</span><span class="adm-rq"><b>${quien}</b> · ${esc(donde)}</span><p>${esc(x.texto)}</p></div>
         <div class="adm-rb"><a class="btn s adm-b" href="${x.equipo ? '#/liga/' + encodeURIComponent(x.liga) : hPar(x.liga, x.j, x.local, x.visitante)}">${x.equipo ? 'Ver la liga' : 'Ver el partido'}</a>${hecho ? '' : `<button type="button" class="btn s adm-b" data-rv="${esc(x.id)}">Revisado</button>`}</div></div>`; };
-    return `<h2 class="h2" style="margin-top:28px" tabindex="-1" data-rv-tit>Datos para revisar${pend.length ? ' · ' + pend.length : ''}</h2>
-      <p class="an-nota" style="margin-top:4px">Lo que no cuadra en los datos de la FMP de nuestras ligas${REV.actualizado ? ' (del ' + esc(fd(REV.actualizado)) + ')' : ''}: resultados distintos, actas o resultados que faltan y clasificaciones que no salen de los resultados. Primero, lo de nuestros equipos. «Revisado» lo quita de la lista en este dispositivo; si cambia, vuelve a salir.</p>
-      ${REV.fallo ? '<div class="pv-nota">No se han podido cargar. Prueba a recargar la página.</div>' : lista.length ? `<div class="adm-ps">${lista.map(fila).join('')}</div>` : `<div class="pv-nota">${todos.length ? 'Todo revisado.' : 'Nada que revisar: todo cuadra.'}</div>`}
-      ${hechos ? `<button type="button" class="an-tog" data-adm="rev-todos" style="margin-top:10px">${ADM.revTodos ? 'Ocultar los revisados' : `Ver también ${hechos === 1 ? 'el revisado' : 'los ' + hechos + ' revisados'}`}</button>` : ''}`;
+    const vacio = todos.length ? (amb === 'nos' ? 'Lo de nuestros equipos, todo revisado.' : 'Todo revisado.') : amb === 'nos' ? 'Nada de nuestros equipos: todo cuadra.' : 'Nada que revisar: todo cuadra.';
+    return `<div class="adm-st"><h3 class="adm-h3" tabindex="-1" data-rv-tit>Datos para revisar</h3>
+      ${ambos ? `<div class="seg adm-seg" role="group" aria-label="Qué datos se ven">${[['nos', 'Nuestros', nNos], ['todos', 'Todos', nTod]].map(([k, l, n]) => `<button type="button" data-adm="rev-amb" data-amb="${k}" aria-pressed="${amb === k}">${l} · ${n}</button>`).join('')}</div>` : ''}</div>
+      <p class="adm-nota">Lo que no cuadra en los datos de la FMP${REV.actualizado ? ' (del ' + esc(fd(REV.actualizado)) + ')' : ''}: resultados distintos, actas o resultados que faltan y clasificaciones que no salen de los resultados. «Revisado» lo quita en este dispositivo; si cambia, vuelve a salir.</p>
+      ${REV.fallo ? '<div class="pv-nota">No se han podido cargar. Prueba a recargar la página.</div>' : lista.length ? `<div class="adm-ps">${lista.map(fila).join('')}</div>` : `<div class="pv-nota">${vacio}</div>`}
+      ${hechos ? `<button type="button" class="an-tog adm-tog" data-adm="rev-todos">${ADM.revTodos ? 'Ocultar los revisados' : `Ver también ${hechos === 1 ? 'el revisado' : 'los ' + hechos + ' revisados'}`}</button>` : ''}`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-rv]'); if (!b || !view.contains(b)) return;
@@ -6526,54 +6611,82 @@
     const caja = view.querySelector('[data-adm-rv]'); if (!caja) return render();
     const filas = [...caja.querySelectorAll('[data-rv]')], sig = filas[filas.indexOf(b) + 1];
     const sigId = sig && sig.dataset.rv;
-    caja.innerHTML = revisarHtml(); iconoAdmin();
+    caja.innerHTML = revisarHtml(); iconoAdmin(); admCuentas();
     const foco = sigId && [...caja.querySelectorAll('[data-rv]')].find(x => x.dataset.rv === sigId);
     (foco || caja.querySelector('[data-rv-tit]')).focus();
   });
+  // nuestros partidos jugados, los más recientes primero
+  const psAdm = () => Object.values(A.partidos).filter(m => m.nuestro && m.idp && m.gl != null).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.hora || '').localeCompare(a.hora || ''));
+  // la mitad de liga y el final de temporada de cada liga, con su estado (las vistas previas solo las ve el club)
+  const tramosAdm = () => [['ida', VUE], ['temporada', TMP]].flatMap(([t, D]) => (A.ligas || []).map(L => ({ t, L, V: D && D.ligas && D.ligas[L.id] })).filter(x => x.V));
+  const pendTxt = () => (ADM.pend == null ? 'Las propuestas de apodo que esperan tu visto bueno' : ADM.pend ? nDe(ADM.pend, 'propuesta por aprobar', 'propuestas por aprobar') : 'Nada pendiente');
+  // el resumen de arriba: «–» mientras no se sabe
+  const ADM_K = { pend: ['apodo por aprobar', 'apodos por aprobar', 1], rev: ['dato para revisar', 'datos para revisar', 1], vid: ['partido sin vídeo', 'partidos sin vídeo'], prev: ['vista previa', 'vistas previas'] };
+  const admN = () => ({ pend: ADM.pend, rev: REV && !REV.fallo ? revPendientes().length : null,
+    vid: VID ? psAdm().filter(m => !VID[m.idp]).length : null, prev: VUE && TMP ? tramosAdm().filter(x => x.V.estado === 'previa').length : null });
+  function admCuentas() {
+    const n = admN();
+    Object.keys(ADM_K).forEach(k => { const e = view.querySelector(`[data-adm-n="${k}"]`); if (!e) return;
+      e.textContent = n[k] == null ? '–' : n[k]; e.nextElementSibling.textContent = ADM_K[k][n[k] === 1 ? 0 : 1];
+      e.parentNode.classList.toggle('ojo', !!ADM_K[k][2] && n[k] > 0); });
+  }
   function pendientesAdm() {   // cuántos apodos esperan en el buzón
-    apiPost('apodo', { pin: leeLS('mp-pin', '') }).then(d => { if (d && d._st === 200 && d.pendientes) { ADM.pend = d.pendientes.length; const b = view.querySelector('[data-adm-pend]'); if (b) b.textContent = ADM.pend ? ADM.pend + (ADM.pend === 1 ? ' propuesta' : ' propuestas') : 'Nada pendiente'; } });
+    apiPost('apodo', { pin: leeLS('mp-pin', '') }).then(d => { if (d && d._st === 200 && d.pendientes) { ADM.pend = d.pendientes.length; const b = view.querySelector('[data-adm-pend]'); if (b) b.textContent = pendTxt(); admCuentas(); } });
   }
-  // banquillo: los nuestros de hoy (del directo) y los 3 últimos jugados, por si se apunta después
-  function bqFilasAdm(ps) {
+  // banquillo: los nuestros de hoy (del directo) salen arriba de la lista en cuanto empiezan
+  function bqHoyAdm(ps) {
     const hoy = Object.values(LIVE.snaps).filter(sn => { const c = ctxDirecto(sn); return (c.mp.L || c.mp.V) && sn.estado !== 'final' && !ps.some(m => m.idp === sn.idp); });
-    const fila = (idp, txt, info, chip) => `<div class="adm-p"><span class="adm-pt"><b>${txt}</b><span>${info}</span></span>${chip}<a class="btn s adm-b" href="#/banquillo/${encodeURIComponent(idp)}">Abrir</a></div>`;
-    return hoy.map(sn => fila(sn.idp, `${esc(mpAbr(sn.local))} ${sn.estado === 'directo' ? `${sn.gl ?? 0}–${sn.gv ?? 0}` : '–'} ${esc(mpAbr(sn.visitante))}`, 'Hoy' + (sn.hora ? ' · ' + esc(sn.hora) : '') + (sn.liga ? ' · ' + esc(sn.liga) : ''),
-      sn.estado === 'directo' ? '<span class="chip v">En juego</span>' : '<span class="chip neutro">Hoy</span>')).join('')
-      + ps.slice(0, 3).map(m => fila(m.idp, `${esc(mpAbr(m.local))} ${m.gl}–${m.gv} ${esc(mpAbr(m.visitante))}`, esc(fd(m.fecha)) + ' · ' + esc(m.ligaNombre || ''), '<span class="chip neutro">Jugado</span>')).join('');
+    return hoy.map(sn => `<div class="adm-p hoy"><span class="adm-pt"><b>${esc(mpAbr(sn.local))} ${sn.estado === 'directo' ? `${sn.gl ?? 0}–${sn.gv ?? 0}` : '–'} ${esc(mpAbr(sn.visitante))}</b><span>Hoy${sn.hora ? ' · ' + esc(sn.hora) : ''}${sn.liga ? ' · ' + esc(sn.liga) : ''}</span></span>
+      ${sn.estado === 'directo' ? '<span class="chip v">En juego</span>' : '<span class="chip neutro">Hoy</span>'}<span class="adm-acc"><a class="btn s adm-b" href="#/banquillo/${encodeURIComponent(sn.idp)}">Banquillo</a></span></div>`).join('');
   }
-  document.addEventListener('mp-directo', () => { const c = location.hash.indexOf('#/admin') === 0 && view.querySelector('[data-adm-bq]');
-    if (c) c.innerHTML = bqFilasAdm(Object.values(A.partidos).filter(m => m.nuestro && m.idp && m.gl != null).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.hora || '').localeCompare(a.hora || ''))); });
+  document.addEventListener('mp-directo', () => { const c = location.hash.indexOf('#/admin') === 0 && view.querySelector('[data-adm-bq]'); if (c) c.innerHTML = bqHoyAdm(psAdm()); });
+  const ADM_VISTOS = 10;
+  function partidosAdm(ps) {
+    const fila = m => { const con = VID && VID[m.idp], id = encodeURIComponent(m.idp);
+      return `<div class="adm-p${con ? ' con' : ''}"><span class="adm-pt"><b>${esc(mpAbr(m.local))} ${m.gl}–${m.gv} ${esc(mpAbr(m.visitante))}</b><span>${esc(fd(m.fecha))} · ${esc(m.ligaNombre || '')}</span></span>
+        ${con ? `<a class="chip v adm-chip" href="#/video/${id}">Con vídeo</a>` : '<span class="chip neutro adm-chip">Sin vídeo</span>'}<span class="adm-acc"><a class="btn s adm-b" href="#/banquillo/${id}">Banquillo</a><a class="btn s adm-b" href="#/sincronizar/${id}">${con ? 'Vídeo: editar' : 'Vídeo: añadir'}</a></span></div>`; };
+    const vistos = ADM.todos ? ps : ps.slice(0, ADM_VISTOS);
+    return ps.length ? `<div class="adm-ps">${vistos.map(fila).join('')}</div>${ps.length > vistos.length ? `<button type="button" class="btn s adm-mas" data-adm="todos">Ver los ${ps.length} partidos</button>` : ''}`
+      : '<div class="pv-nota">Todavía no hay partidos nuestros jugados.</div>';
+  }
   function vAdmin() {
     if (!esAdmin()) return `<div class="sy adm"><div class="cab-pag"><h1 class="h1">Herramientas del club</h1></div>
       <p class="sy-ayuda">Pon el PIN del club para activar las herramientas en este dispositivo. Solo hace falta una vez: luego tendrás el icono de la llave arriba.</p>
       <div class="bq-pin"><label for="adm-pin">PIN del club</label><input id="adm-pin" type="password" inputmode="numeric" autocomplete="off"><button type="button" class="btn p" data-adm="activar">Activar</button></div>
       <p class="an-nota" data-adm-msg>${esc(ADM.msg)}</p></div>`;
-    if (!VID) cargarVideos().then(() => { if (location.hash.indexOf('#/admin') === 0) render(); });
+    if (!VID || !VUE || !TMP) Promise.all([cargarVideos(), cargarVuelta(), cargarTemp()]).then(() => { if (location.hash.indexOf('#/admin') === 0) render(); });
     setTimeout(pendientesAdm, 0);
-    const ps = Object.values(A.partidos).filter(m => m.nuestro && m.idp && m.gl != null).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.hora || '').localeCompare(a.hora || ''));
-    const fila = m => { const con = VID && VID[m.idp];
-      return `<div class="adm-p${con ? ' con' : ''}"><span class="adm-pt"><b>${esc(mpAbr(m.local))} ${m.gl}–${m.gv} ${esc(mpAbr(m.visitante))}</b><span>${esc(fd(m.fecha))} · ${esc(m.ligaNombre || '')}</span></span>
-        ${con ? `<a class="chip v" href="#/video/${encodeURIComponent(m.idp)}">Con vídeo</a>` : '<span class="chip neutro">Sin vídeo</span>'}<a class="btn s adm-b" href="#/sincronizar/${encodeURIComponent(m.idp)}">${con ? 'Editar' : 'Añadir'}</a></div>`; };
-    const vistos = ADM.todos ? ps : ps.slice(0, 12);
-    return `<div class="sy adm"><div class="cab-pag"><h1 class="h1">Herramientas del club</h1></div>
-      <div class="adm-g">
-        <a class="tarjeta adm-t" href="#/buzon"><span class="etq">Apodos</span><b>Buzón de apodos</b><span data-adm-pend>${ADM.pend == null ? 'Propuestas por aprobar' : ADM.pend ? ADM.pend + (ADM.pend === 1 ? ' propuesta' : ' propuestas') : 'Nada pendiente'}</span></a>
-      </div>
-      <section data-adm-rv>${revisarHtml()}</section>
-      <h2 class="h2" style="margin-top:28px">Banquillo</h2>
-      <p class="an-nota" style="margin-top:4px">Para el delegado: en cada gol, quién de los nuestros estaba en pista. Los partidos de hoy salen aquí en cuanto empiezan; también se puede apuntar después en los ya jugados.</p>
-      <div class="adm-ps" data-adm-bq>${bqFilasAdm(ps)}</div>
-      <h2 class="h2" style="margin-top:28px">Vídeos de los partidos</h2>
-      <p class="an-nota" style="margin-top:4px">Nuestros partidos jugados, los más recientes primero. «Añadir» abre la herramienta para sincronizar su vídeo.</p>
-      <div class="adm-ps">${vistos.map(fila).join('')}</div>
-      ${ps.length > vistos.length ? `<button type="button" class="btn s" data-adm="todos" style="margin-top:10px">Ver los ${ps.length} partidos</button>` : ''}
-      <div class="adm-pie"><button type="button" class="an-tog" data-adm="salir">Desactivar en este dispositivo</button></div></div>`;
+    const ps = psAdm(), n = admN();
+    const tile = (k, ir) => `<${ir ? `button type="button" data-adm="ir" data-ir="${ir}"` : 'a href="#/buzon"'} class="adm-k${ADM_K[k][2] && n[k] > 0 ? ' ojo' : ''}"><b class="cifra" data-adm-n="${k}">${n[k] == null ? '–' : n[k]}</b><span>${ADM_K[k][n[k] === 1 ? 0 : 1]}</span></${ir ? 'button' : 'a'}>`;
+    const sec = (num, k, tit, cuerpo) => `<section class="vu-sec adm-sec" id="adm-${k}" aria-labelledby="adm-h-${k}"><div class="vu-sec-t"><span class="vu-n" aria-hidden="true">${num}</span><h2 class="h2" id="adm-h-${k}" tabindex="-1">${tit}</h2></div>${cuerpo}</section>`;
+    const filaTramo = ({ t, L, V }) => { const pub = V.estado !== 'previa', nom = `${TRAMO[t].tit} · ${L.corto || L.nombre}`, q = (V.pendientes || []).length;
+      const info = pub ? (V.estado === 'provisional' ? `Provisional: ${q === 1 ? 'falta un partido' : `faltan ${q} partidos`}${TRAMO[t].de}` : 'Completa')
+        : `Sale ${saleTxt(V, t)}${q ? ' · ' + (q === 1 ? 'queda un partido' : `quedan ${q} partidos`) : ''}`;
+      return `<div class="adm-p${pub ? ' con' : ''}"><span class="adm-pt"><b>${esc(nom)}</b><span>${esc(info)}</span></span>
+        ${pub ? '<span class="chip v adm-chip">Publicada</span>' : '<span class="chip ambar adm-chip">Vista previa</span>'}<span class="adm-acc"><a class="btn s adm-b" href="${hLg(L.id, t)}" aria-label="Ver ${esc(nom)}">Ver</a></span></div>`; };
+    const tramos = VUE && TMP ? tramosAdm() : null;
+    const s1 = sec('01', 'pend', 'Lo pendiente', `<div class="adm-ps"><div class="adm-p"><span class="adm-pt"><b>Buzón de apodos</b><span data-adm-pend>${esc(pendTxt())}</span></span><span class="adm-acc"><a class="btn s adm-b" href="#/buzon">Abrir</a></span></div></div>
+      <div class="adm-rv" data-adm-rv>${revisarHtml()}</div>`);
+    const s2 = sec('02', 'prev', 'Vistas previas', `<p class="adm-nota">La mitad de liga y el final de temporada de cada liga salen solos al acabar la última jornada del tramo. Hasta entonces, solo se ven con las herramientas del club.</p>
+      ${!tramos ? '<div class="sk" style="height:120px"></div>' : tramos.length ? `<div class="adm-ps">${tramos.map(filaTramo).join('')}</div>` : '<div class="pv-nota">No hay ninguna todavía.</div>'}`);
+    const s3 = sec('03', 'ps', 'Nuestros partidos', `<p class="adm-nota">Los más recientes primero. «Banquillo»: en cada gol, quién de los nuestros estaba en pista; los de hoy salen arriba en cuanto empiezan. «Vídeo»: sincroniza el vídeo del partido con sus jugadas.</p>
+      <div class="adm-ps" data-adm-bq>${bqHoyAdm(ps)}</div><div class="adm-lista" data-adm-lista>${partidosAdm(ps)}</div>`);
+    const s4 = sec('04', 'disp', 'Este dispositivo', `<div class="adm-ps"><div class="adm-p"><span class="adm-pt"><b>Herramientas activadas</b><span>Desactívalas si este móvil u ordenador lo usa más gente. Para volver a activarlas hace falta el PIN.</span></span><span class="adm-acc"><button type="button" class="btn s adm-b" data-adm="salir">Desactivar</button></span></div></div>`);
+    return `<div class="sy adm"><div class="cab-pag"><div><h1 class="h1">Herramientas del club</h1><p class="sub">Lo que solo ve el club, con su PIN</p></div></div>
+      <div class="adm-ks">${tile('pend')}${tile('rev', 'pend')}${tile('vid', 'ps')}${tile('prev', 'prev')}</div>
+      <div class="adm-cols"><div class="adm-col">${s1}${s2}</div><div class="adm-col">${s3}${s4}</div></div></div>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-adm]'); if (!b || !view.contains(b)) return;
     const k = b.dataset.adm;
-    if (k === 'todos') { ADM.todos = true; render(); return; }
-    if (k === 'rev-todos') { ADM.revTodos = !ADM.revTodos; const c = view.querySelector('[data-adm-rv]'); if (c) { c.innerHTML = revisarHtml(); const t = c.querySelector('[data-adm="rev-todos"]'); if (t) t.focus(); } return; }
+    if (k === 'ir') { const s = view.querySelector('#adm-' + b.dataset.ir); if (!s) return;
+      s.scrollIntoView({ behavior: MOV ? 'smooth' : 'auto', block: 'start' }); const h = s.querySelector('h2'); if (h) h.focus({ preventScroll: true }); return; }
+    if (k === 'todos') { ADM.todos = true; const c = view.querySelector('[data-adm-lista]'); if (!c) return render();
+      c.innerHTML = partidosAdm(psAdm()); const f = c.querySelectorAll('.adm-p')[ADM_VISTOS]; const a = f && f.querySelector('a.btn'); if (a) a.focus(); return; }
+    if (k === 'rev-todos' || k === 'rev-amb') {
+      if (k === 'rev-todos') ADM.revTodos = !ADM.revTodos; else { ADM.revAmb = b.dataset.amb; ADM.revTodos = false; }
+      const c = view.querySelector('[data-adm-rv]'); if (!c) return;
+      c.innerHTML = revisarHtml(); const t = c.querySelector(k === 'rev-todos' ? '[data-adm="rev-todos"]' : `[data-amb="${ADM.revAmb}"]`); if (t) t.focus(); return; }
     if (k === 'salir') { ponLS('mp-admin', false); try { localStorage.removeItem('mp-pin'); } catch (er) { /* sin almacenamiento */ } ADM.pend = null; iconoAdmin(); render(); return; }
     if (k === 'activar') {
       const pin = ((view.querySelector('#adm-pin') || {}).value || '').trim(), m = view.querySelector('[data-adm-msg]');
