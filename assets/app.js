@@ -10,6 +10,11 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const RED = '#D3202A';
   const TELEGRAM = 'https://t.me/madridpatina_directo';   // canal con los avisos automáticos de nuestros partidos (los manda el vigía)
+  /* El directo está en pausa desde el 16/12/2026 (directo-api/README.md): el servicio no le pide nada a la FMP hasta rehacerlo,
+     y el vigía que manda los avisos de Telegram tampoco corre. Mientras tanto la web ni lo anuncia ni lo sondea: sin enlace a
+     los avisos y sin peticiones periódicas a /api/directo. Los resúmenes («Así fue») salen del acta y siguen igual.
+     Al reactivar el directo, poner false (o quitar la constante y lo que cuelga de ella). */
+  const DIRECTO_PAUSADO = true;
   const MES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
   /* ── Fallos: si algo de nuestro código se rompe, un aviso para recargar y un recuento en GoatCounter ─────────────
@@ -402,7 +407,7 @@
       <div class="vc-pie"><span class="vc-ult">${pie}</span><span class="vc-seguir">Seguir<span class="nm-largo"> el directo</span> ›</span></div>
     </a>`;
   }
-  const tgHtml = `<a class="tg-pil" href="${TELEGRAM}" target="_blank" rel="noopener"><span class="tg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.8-1.4-1.5zM9.6 14.4l-.4 4-1.4-4.6 9.6-6.1-7.8 6.7z"/></svg></span><span>Canal de Telegram de eventos en directo</span></a>`;
+  const tgHtml = DIRECTO_PAUSADO ? '' : `<a class="tg-pil" href="${TELEGRAM}" target="_blank" rel="noopener"><span class="tg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.8-1.4-1.5zM9.6 14.4l-.4 4-1.4-4.6 9.6-6.1-7.8 6.7z"/></svg></span><span>Canal de Telegram de eventos en directo</span></a>`;
   // estrella de 12 puntas de «en casa» (gira despacio; quieta con «reducir movimiento»)
   const ESTRELLA = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><polygon points="' + Array.from({ length: 24 }, (_, i) => { const r = i % 2 ? 4.2 : 10, a = i * Math.PI / 12 - Math.PI / 2; return (r * Math.cos(a)).toFixed(2) + ',' + (r * Math.sin(a)).toFixed(2); }).join(' ') + '"/></svg>';
   // marca de «jugamos en casa» sobre nuestro escudo (sustituye a la etiqueta EN CASA en Inicio y en el Calendario)
@@ -1239,7 +1244,7 @@
       ${usB ? `<div class="lg-uss">${usB}</div>` : ''}
       <div class="lg-prog"><div class="lg-prog-t"><span>Jornada ${ult} de ${L.total}</span><span>${L.total ? Math.round(ult / L.total * 100) + ' % jugado' : ''}</span></div><div class="lg-prog-b">${prog}</div></div></div>`;
     const pills = `<nav class="lg-pills" aria-label="Ligas">${A.ligas.map(l => { const on = l.id === L.id, p = (l.corto || l.nombre).split(' '), eqs = A.equipos.filter(e => e.ligaId === l.id).map(mpCorto).map(s => s.toUpperCase());
-      return `<a class="lg-pill" href="${hLg(l.id)}"${on ? ' aria-current="page"' : ''}><span class="etq">${esc(p.slice(0, -1).join(' ').toUpperCase())}</span><b>DIV. ${esc(p[p.length - 1])}</b><span class="lg-pill-us">${esc(eqs.join(' · '))}</span></a>`; }).join('')}<a class="lg-pill nac" href="#/nacional"><span class="etq">RFEP · ESPAÑA</span><b>NACIONAL</b><span class="lg-pill-us">Élite · Oro · Plata</span></a><a class="lg-pill nac niv" href="#/niveles"><span class="etq">MADRID · ESPAÑA · MUNDO</span><b>NIVELES</b><span class="lg-pill-us">¿Cuánto vale un punto?</span></a></nav>`;
+      return `<a class="lg-pill" href="${hLg(l.id)}"${on ? ' aria-current="page"' : ''}><span class="etq">${esc(p.slice(0, -1).join(' ').toUpperCase())}</span><b>DIV. ${esc(p[p.length - 1])}</b><span class="lg-pill-us">${esc(eqs.join(' · '))}</span></a>`; }).join('')}${hayNacional() ? '<a class="lg-pill nac" href="#/nacional"><span class="etq">RFEP · ESPAÑA</span><b>NACIONAL</b><span class="lg-pill-us">Élite · Oro · Plata</span></a>' : ''}<a class="lg-pill nac niv" href="#/niveles"><span class="etq">MADRID · ESPAÑA · MUNDO</span><b>NIVELES</b><span class="lg-pill-us">¿Cuánto vale un punto?</span></a></nav>`;
     const hayPre = L.pre && L.pre.equipos && L.pre.equipos.length;
     const archivo = `<a class="archivo" href="${hPre(hayPre ? L.id : 'club')}"><div><div class="etq">Pretemporada ${esc(A.temporada)}</div><div class="h2">Antes de empezar</div><div class="sub">${hayPre ? (L.pre.equipos.some(e => e.tipo === 'sube' || e.tipo === 'baja' || e.tipo === 'nuevo') ? 'Ascensos, descensos y quién ha cambiado de equipo' : 'Quién ha llegado y quién se ha ido') : 'Cómo llegaba cada uno de nuestros equipos'}</div></div><span class="ir">Ver</span></a>`;
     // la primera vuelta: en cuanto los nuestros acaban la ida (antes, solo con las herramientas del club)
@@ -1739,11 +1744,11 @@
         .sort((a, b) => b.pj - a.pj);
       pEx = ex.length ? `<div class="pl-g" data-exg><div class="pl-t"><span class="h2">Han jugado con nosotros</span><span>${ex.length} exjugadores · por partidos</span></div><div class="cromos2">${ex.map((x, i) => x.h.replace('class="cromo"', `class="cromo" data-top="${i}"`)).join('')}</div></div>` : '<div class="pv-nota">Sin exjugadores.</div>';
     }
-    const T = pestanas('jug', [['plant', 'Plantillas'], ['mov', 'Movimientos'], ['ex', 'Exjugadores'], ['nac', 'Liga nacional']], 'plant');
+    const T = pestanas('jug', [['plant', 'Plantillas'], ['mov', 'Movimientos'], ['ex', 'Exjugadores']].concat(hayNacional() ? [['nac', 'Liga nacional']] : []), 'plant');
     const vacio = k => `<div class="jg-vacio" data-vacio="${k}" hidden></div>`;
     return `<div class="jug2"><h1 class="h1">Jugadores</h1>
       <label class="jq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="jq" value="${esc(JQ)}" placeholder="Busca por nombre o dorsal" aria-label="Buscar jugador" autocomplete="off"><button type="button" class="jq-x" aria-label="Borrar"${JQ ? '' : ' hidden'}>✕</button></label>
-      ${apodoCta()}${T.nav}${T.panel('plant', vacio('plant') + pPlant)}${T.panel('mov', vacio('mov') + pMov)}${T.panel('ex', vacio('ex') + pEx)}${T.panel('nac', '<div data-nac><div class="carga" role="status" aria-label="Cargando"><div class="carga-tarjetas"><div class="sk"></div><div class="sk"></div></div></div></div>')}</div>`;
+      ${apodoCta()}${T.nav}${T.panel('plant', vacio('plant') + pPlant)}${T.panel('mov', vacio('mov') + pMov)}${T.panel('ex', vacio('ex') + pEx)}${hayNacional() ? T.panel('nac', '<div data-nac><div class="carga" role="status" aria-label="Cargando"><div class="carga-tarjetas"><div class="sk"></div><div class="sk"></div></div></div></div>') : ''}</div>`;
   }
   function filtrarJug() {
     const root = view.querySelector('.jug2'); if (!root) return;
@@ -2046,7 +2051,11 @@
   /* ── Liga nacional (data/nacional.json, de scripts/rfep/nacional_web.py): los nuestros que juegan en una liga nacional,
      la Élite con su arquetipo y, para cada jugador nuestro, el de la Élite que más se le parece en estilo ── */
   let NAC = null, nacP = null;
-  const cargarNac = () => nacP || (nacP = fetch('data/nacional.json?v=' + encodeURIComponent(A.actualizado || ''))
+  /* ¿hay liga nacional esta noche? Lo dice app.json (secciones.nacional, de actualizar_web.py): el guion que la baja puede
+     fallar sin parar la publicación, y entonces no se enseña su entrada (la píldora de Ligas y la pestaña de Jugadores) ni
+     se piden sus ficheros. Quien llegue a #/nacional por un enlace guardado ve «Todavía no hay datos». */
+  const hayNacional = () => !!(A.secciones && A.secciones.nacional);
+  const cargarNac = () => nacP || (nacP = !hayNacional() ? Promise.resolve(null) : fetch('data/nacional.json?v=' + encodeURIComponent(A.actualizado || ''))
     .then(r => (r.ok ? r.json() : null)).then(d => (NAC = d)).catch(() => { nacP = null; return null; }));
   const NIV_NOM = { elite: 'Liga Élite', oro: 'Liga Oro', plata: 'Liga Plata', challenger: 'Challenger League', elite_f: 'Liga Élite femenina', oro_f: 'Liga Oro femenina', plata_f: 'Liga Plata femenina' };
   const fotoNac = (f, nom, cls) => `<span class="${cls}">${f ? `<span class="ph" data-bg="${esc(f)}"></span>` : `<span class="ini">${esc(ini((nom || '').split(' ')[0], (nom || '').split(' ').slice(1).join(' ')))}</span>`}</span>`;
@@ -2106,7 +2115,7 @@
   /* ── Liga nacional (#/nacional/<liga>, #/nacional/club/<club>): esta temporada de cada liga de la Federación Española
      (data/nacional.json, cada noche) y su historia desde 2016/17 (data/nacional_historia.json, scripts/rfep/historia_web.py) ── */
   let HISTN = null, histP = null;
-  const cargarHistN = () => histP || (histP = fetch('data/nacional_historia.json?v=' + encodeURIComponent(A.actualizado || ''))
+  const cargarHistN = () => histP || (histP = !hayNacional() ? Promise.resolve(null) : fetch('data/nacional_historia.json?v=' + encodeURIComponent(A.actualizado || ''))
     .then(r => (r.ok ? r.json() : null)).then(d => (HISTN = d)).catch(() => { histP = null; return null; }));
   const NAC_ORDEN = ['elite', 'elite_f', 'oro', 'oro_f', 'plata', 'plata_f', 'challenger'];
   let NAC_PEDIDO = false;
@@ -3459,7 +3468,7 @@
     const tabla = (cab, filas) => `<div class="mt-tabla"><table><thead><tr>${cab.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${filas.join('')}</tbody></table></div>`;
 
     // 1 · los datos
-    const datos = sec('datos', '01', 'LOS DATOS', 'De dónde salen', 'Todos los resultados, goles, asistencias, sanciones y paradas salen de las actas de la Federación Madrileña de Patinaje (FMP), desde la temporada 2016/17. La web se actualiza cada noche y, mientras se juega, el directo va leyendo el acta del partido.', `
+    const datos = sec('datos', '01', 'LOS DATOS', 'De dónde salen', 'Todos los resultados, goles, asistencias, sanciones y paradas salen de las actas de la Federación Madrileña de Patinaje (FMP), desde la temporada 2016/17. La web se actualiza cada noche' + (DIRECTO_PAUSADO ? '.' : ' y, mientras se juega, el directo va leyendo el acta del partido.'), `
       <div class="mt-dos">
         <div class="mt-caja"><h3 style="color:#3DD27E">LO QUE TRAE EL ACTA</h3>${lista(['Quién marca y quién asiste (una asistencia por gol)', 'Las expulsiones, con su minuto y su duración', 'Tiempos muertos y cambios de portero', 'De cada portero, los tiros que recibe y los goles que encaja'], '✓', '#3DD27E')}</div>
         <div class="mt-caja"><h3 style="color:#FF6B63">LO QUE NO TRAE</h3>${lista(['Minutos jugados', 'Quién estaba en pista en cada gol', 'Los tiros de cada jugador'], '✕')}<p class="mt-nota">Los minutos no los publicamos. Quién estaba en pista y los tiros de cada jugador solo salen en los partidos en los que los apunta nuestro delegado desde el banquillo o los marcamos viendo el vídeo.</p></div>
@@ -3509,6 +3518,7 @@
     const pista = `<div class="mt-pista" aria-hidden="true"><div class="eq"><span>4</span>${'<i class="r"></i>'.repeat(4)}</div><div class="vs">contra</div><div class="eq"><span>3</span>${'<i></i>'.repeat(3)}<i class="fuera"></i></div><div class="crono">2:00</div></div>`;
     const hito = (t, x) => `<div class="mt-hito"><span class="dv-hito">${t}</span><span>${x}</span></div>`;
     const directo = sec('directo', '04', 'EN DIRECTO', 'Qué marca el directo', 'Durante el partido, y después en su resumen, el minuto a minuto indica en qué situación se marcó cada gol, sus hitos y los rivales con más puntos.', `
+      ${DIRECTO_PAUSADO ? '<p class="mt-nota"><b>El directo está en pausa</b> mientras lo rehacemos: ahora mismo la web no sigue los partidos mientras se juegan ni manda avisos. Todo lo de este apartado se sigue viendo en el resumen de cada partido, que sale del acta.</p>' : ''}
       ${H('Superioridad e inferioridad')}
       <div class="mt-dos al"><div>${pista}</div><div>${lista(['Las expulsiones de menos de 10 minutos (1\'30\'\', 2, 4 o 5) dejan al equipo con uno menos. Las de 10 no, porque entra otro jugador.', 'Si coinciden dos, se suman.', 'La de 2 minutos o menos se acaba si marca el que está con uno más.', 'Si no ha acabado al descanso, sigue en la segunda parte.', '«Portería vacía», cuando el acta apunta que sale el portero y no entra otro.', 'El acta no publica el reloj. El minuto con «≈» lo estimamos con el último apunte del acta y puede ir uno o dos minutos desviado.'])}</div></div>
       ${H('Hitos de cada gol')}
@@ -3991,7 +4001,7 @@
     else if (v === 'admin') html = vAdmin();
     else html = vInicio(parts[0] === 'jornada' || parts[0] === 'inicio' ? parts[1] : null);
     const mg = migasDe(v, parts), back = mg ? migasHtml(mg) : '';
-    const pie = `<footer class="pie"><span>MADRIDPATINA · Temporada ${esc(A.temporada)}</span><span><a href="${TELEGRAM}" target="_blank" rel="noopener">Avisos en Telegram</a> · <a href="#/nuevo">¿Nuevo en el hockey línea?</a> · <a href="#/metodo">Cómo lo calculamos</a> · <a href="#/privacidad">Privacidad</a> · Datos: Federación Madrileña de Patinaje · actualizado ${fdc(A.actualizado).toLowerCase()}</span></footer>`;
+    const pie = `<footer class="pie"><span>MADRIDPATINA · Temporada ${esc(A.temporada)}</span><span>${DIRECTO_PAUSADO ? '' : `<a href="${TELEGRAM}" target="_blank" rel="noopener">Avisos en Telegram</a> · `}<a href="#/nuevo">¿Nuevo en el hockey línea?</a> · <a href="#/metodo">Cómo lo calculamos</a> · <a href="#/privacidad">Privacidad</a> · Datos: Federación Madrileña de Patinaje · actualizado ${fdc(A.actualizado).toLowerCase()}</span></footer>`;
     view.innerHTML = back + html + pie;
     if (!VID) cargarVideos().then(() => { const m = /^#\/directo\/([^/]+)\/resumen/.exec(location.hash); if (/^#\/partido\//.test(location.hash) || (m && VID[decodeURIComponent(m[1])])) render(); });
     if ((v === 'metodo' || v === 'nuevo' || v === 'privacidad') && parts[1]) setTimeout(() => { const el = document.getElementById((v === 'nuevo' ? 'n-' : 'm-') + parts[1]); if (el) el.scrollIntoView({ block: 'start' }); }, 60);
@@ -4380,6 +4390,7 @@
     requestAnimationFrame(() => { pintaPendiente = false; document.dispatchEvent(new CustomEvent('mp-directo')); });
   }
   function arrancarDirecto() {
+    if (DIRECTO_PAUSADO && !DIRECTO_EJEMPLO) return;   // en pausa: el servicio contestaría con un error cada 15 s
     if (!window.MPDirecto || LIVE.sesion) return;
     const hoy = hoyKey();
     const horas = A.equipos.flatMap(e => e.cal.filter(c => c.fecha === hoy && !c.descanso && !c.resultado)
@@ -4402,6 +4413,7 @@
   }
   // una sola petición para traer lo ya jugado esta semana, con su acta para el resumen (si no hay directo en marcha que ya lo traiga)
   function cargarSemana() {
+    if (DIRECTO_PAUSADO && !DIRECTO_EJEMPLO) return;
     if (!window.MPDirecto || LIVE.sesion) return;
     const d0 = new Date(), hoy = hoyKey(), l0 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - (d0.getDay() + 6) % 7);
     const lunes = l0.getFullYear() + '-' + p2(l0.getMonth() + 1) + '-' + p2(l0.getDate());
@@ -6137,6 +6149,7 @@
     const h = location.hash, otra = () => { if (location.hash === h) render(); };
     const sn = LIVE.snaps[idp] || RS.snap[idp];
     if (!sn) {
+      if (DIRECTO_PAUSADO && !DIRECTO_EJEMPLO) return `<div class="rs-vacio">${casoHtml('En directo', 'El directo está en pausa', 'Lo estamos rehaciendo. Mientras tanto, el resultado y el acta de cada partido salen en la web cuando la federación los publica.', 'DIRECTO', 'derbi', [['Ir a Inicio', '#/'], ['Calendario', '#/calendario']])}</div>`;
       if (!RS.pidio[idp]) { RS.pidio[idp] = true; fetch(DIRECTO_URL + (DIRECTO_URL.includes('?') ? '&' : '?') + 'idp=' + encodeURIComponent(idp), { cache: 'no-store' }).then(r => r.json())
         .then(d => { const x = (d.partidos || [d]).find(y => y.idp === idp); if (x) RS.snap[idp] = x; }).catch(() => {}).then(otra); return espera; }
       return `<div class="rs-vacio">${casoHtml('En directo', 'Este partido no está en directo', 'El directo sale cuando la FMP abre el acta del partido. Mientras, la previa y el calendario.', 'DIRECTO', 'derbi', [['Ir a Inicio', '#/'], ['Calendario', '#/calendario']])}</div>`;

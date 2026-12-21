@@ -159,6 +159,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .loading { padding: 80px 0; text-align: center; color: #A6A6AD; font-size: 15px; }
 
 footer.pie { margin-top: 64px; padding-top: 20px; border-top: 1px solid #26262A; font-size: 14px; color: #A6A6AD; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+/* los enlaces del pie van dentro de una frase: subrayados, como los de Privacidad y Cómo lo calculamos (no solo por el color) */
+footer.pie a { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 
 /* Filas «nombre + barra + cifra» (clasificación de la jornada, cara a cara, histórico).
    En pantallas estrechas la barra baja a una segunda línea bajo el nombre; si no, el nombre se queda sin sitio. */
