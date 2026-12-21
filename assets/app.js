@@ -28,6 +28,22 @@
     el.addEventListener('click', e => { if (e.target.closest('[data-recargar]')) location.reload(); else if (e.target.closest('[data-cerrar]')) el.remove(); });
     document.body.appendChild(el);
   }
+  // Sin cobertura (sw.js): los datos llegan de la copia guardada en el móvil. Se dice desde cuándo, con la opción de reintentar.
+  function avisoCopia(tipo, guardado) {
+    if (document.querySelector('.aviso-red') || !document.body) return;
+    const d = guardado ? new Date(guardado) : null;
+    const cuando = d && !isNaN(d) ? ` Ves lo guardado el ${d.getDate()}/${d.getMonth() + 1} a las ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}.` : ' Ves lo último que se guardó.';
+    const el = document.createElement('div');
+    el.className = 'aviso-red'; el.setAttribute('role', 'status');
+    el.innerHTML = `<span>${tipo === 'lenta' ? 'La conexión va muy lenta.' : 'Sin conexión.'}${cuando}</span><button type="button" data-recargar>Reintentar</button><button type="button" class="x" data-cerrar aria-label="Cerrar el aviso">×</button>`;
+    el.addEventListener('click', e => { if (e.target.closest('[data-recargar]')) location.reload(); else if (e.target.closest('[data-cerrar]')) el.remove(); });
+    document.body.appendChild(el);
+    addEventListener('online', () => {
+      if (!el.isConnected) return;
+      el.querySelector('span').textContent = 'Ya hay conexión.';
+      el.querySelector('[data-recargar]').textContent = 'Actualizar';
+    }, { once: true });
+  }
   function fallo(err, { aviso = true } = {}) {
     try {
       const e = err instanceof Error ? err : new Error(String(err || 'desconocido'));
@@ -3500,7 +3516,8 @@
         ${lista(['<b>Mayores de edad</b>: nombre y apellidos, dorsal, equipo y sus números (partidos, goles, asistencias, sanciones, paradas). A veces también la foto de su ficha de la federación y el año de nacimiento.',
                  '<b>Menores de edad</b>: solo el nombre de pila, la inicial de cada apellido y el dorsal (por ejemplo, «Hugo G. A. · #17»). Nunca su foto, su edad, su fecha de nacimiento ni su nacionalidad.',
                  '<b>Si no sabemos la fecha de nacimiento</b> de alguien, lo tratamos como menor de edad.',
-                 'Para contar las visitas usamos GoatCounter, que no usa cookies ni guarda datos personales.'])}`)}
+                 'Para contar las visitas usamos GoatCounter, que no usa cookies ni guarda datos personales.',
+                 'Para que se pueda abrir sin cobertura, la web guarda en tu móvil una copia de lo último que has visto. Esa copia no sale de tu móvil y se borra si borras los datos de esta web en el navegador.'])}`)}
       ${sec('pedir', '03', 'TUS DATOS', 'Cómo pedir que te anonimicemos', 'Si no quieres salir con tu nombre, escríbenos y lo cambiamos. Lo pueden pedir los propios jugadores y, en el caso de los menores, sus padres, madres o tutores.', `
         ${lista(['Escribe a ' + correo + ' con tu nombre, tu equipo y tu dorsal (o el enlace a tu ficha en esta web).',
                  'Desde la siguiente actualización (la web se actualiza cada noche) sales como «Anónimo», solo con tu dorsal. Tus números siguen contando para el equipo, pero no se te reconoce por el nombre.',
@@ -6414,7 +6431,8 @@
   // sin datos (sin cobertura o fichero roto): «No se ha podido cargar»; si los datos llegan pero la web falla al
   // arrancar, se dice otra cosa y se cuenta como fallo
   let arrancada = false;
-  fetch('data/app.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null).then(app => {
+  let copia = null;   // los datos vienen de la copia del móvil (sw.js): «sinred» o «lenta», y cuándo se guardó
+  fetch('data/app.json', { cache: 'no-cache' }).then(r => { if (r.headers.get('x-mp-copia')) copia = [r.headers.get('x-mp-copia'), r.headers.get('x-mp-guardado')]; return r.json(); }).catch(() => null).then(app => {
     if (!app) { view.innerHTML = '<div class="loading">No se ha podido cargar la web. Prueba a recargar la página.</div>'; return; }
     return Promise.all([pHist, pSrv]).then(([h, srv]) => {
       A = app;
@@ -6430,6 +6448,16 @@
       if (!introVistaCarga) abrirIntro(true);
       render();
       arrancada = true;
+      if (copia) avisoCopia(...copia);
+      // sin cobertura, la web se abre con lo último que se vio (sw.js). Solo en https o en local, como exige el navegador.
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        const sw = navigator.serviceWorker;
+        // la primera vez, lo ya cargado no ha pasado por sw.js: cuando toma el control, se le dice qué es para que lo guarde
+        if (!sw.controller) sw.addEventListener('controllerchange', () => {
+          if (sw.controller) sw.controller.postMessage({ guarda: performance.getEntriesByType('resource').map(x => x.name) });
+        }, { once: true });
+        sw.register('sw.js').catch(() => { /* sin copia */ });
+      }
       arrancarDirecto();
       cargarSemana();
       cargarApodos();

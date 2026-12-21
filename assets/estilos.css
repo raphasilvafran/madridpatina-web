@@ -971,9 +971,9 @@ footer.pie { margin-top: 64px; padding-top: 20px; border-top: 1px solid #26262A;
 .aviso-version { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 4000; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 999px; background: #F4F4F5; color: #0D0D0E; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: mpUp .3s cubic-bezier(.2,.8,.2,1) both; }
 .aviso-version button { padding: 6px 12px; border-radius: 999px; background: #D3202A; color: #FFFFFF; font-weight: 700; }
 /* aviso de fallo (app.js · fallo()): algo de la web se ha roto en esta página; se puede recargar o cerrar */
-.aviso-fallo { position: fixed; left: 0; right: 0; margin: 0 auto; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 4000; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); padding: 8px 6px 8px 16px; border-radius: 22px; background: #F4F4F5; color: #0D0D0E; font-size: 14px; font-weight: 600; line-height: 1.3; box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: mpUp .3s cubic-bezier(.2,.8,.2,1) both; }
-.aviso-fallo button { flex: none; padding: 8px 14px; border-radius: 999px; background: #D3202A; color: #FFFFFF; font-weight: 700; }
-.aviso-fallo .x { padding: 8px 10px; background: none; color: #4A4A50; font-size: 18px; line-height: 1; }
+.aviso-fallo, .aviso-red { position: fixed; left: 0; right: 0; margin: 0 auto; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 4000; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); padding: 8px 6px 8px 16px; border-radius: 22px; background: #F4F4F5; color: #0D0D0E; font-size: 14px; font-weight: 600; line-height: 1.3; box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: mpUp .3s cubic-bezier(.2,.8,.2,1) both; }
+.aviso-fallo button, .aviso-red button { flex: none; padding: 8px 14px; border-radius: 999px; background: #D3202A; color: #FFFFFF; font-weight: 700; }
+.aviso-fallo .x, .aviso-red .x { padding: 8px 10px; background: none; color: #4A4A50; font-size: 18px; line-height: 1; }
 
 /* ── Modo retransmisión (#/video/{idp}): el vídeo en grande y, encima, los rótulos del diseño de Claude Design
    (design_handoff_video_resumen): marcador fijo, rótulos del tercio inferior y presentación con «VS» ── */
@@ -2077,9 +2077,10 @@ a.eq-t:hover { color: #FFFFFF; filter: brightness(1.15); }
 .cromo:hover { color: #FFFFFF; background: #1F1F23; }
 .cromo-f { position: relative; aspect-ratio: 4 / 4.4; background: #26262A; overflow: hidden; display: grid; place-items: center; border-bottom: 3px solid var(--arq); }
 .cromo-f .ph { background-position: 50% 20%; }
-.cromo-f .ini, .fi-foto .ini { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 48px; color: #3A3A40; }
+/* sin foto, las iniciales y el dorsal en gris legible (3:1, texto grande): el dorsal solo sale aquí */
+.cromo-f .ini, .fi-foto .ini { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 48px; color: #74747B; }
 .cromo-d { position: absolute; right: 2px; bottom: -6px; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 72px; line-height: 1; color: rgba(255,255,255,.92); text-shadow: 0 4px 14px rgba(0,0,0,.55); }
-.cromo-f.sin .cromo-d { color: #2E2E33; text-shadow: none; }
+.cromo-f.sin .cromo-d { color: #74747B; text-shadow: none; }
 .cromo-cap { position: absolute; left: 8px; top: 8px; width: 20px; height: 20px; border-radius: 3px; background: #F4F4F5; color: #0D0D0E; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
 .cromo-t { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; }
 .cromo-t b { font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.02; }
