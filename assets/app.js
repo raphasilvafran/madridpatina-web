@@ -12,6 +12,45 @@
   const TELEGRAM = 'https://t.me/madridpatina_directo';   // canal con los avisos automáticos de nuestros partidos (los manda el vigía)
   const MES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
+  /* ── Fallos: si algo de nuestro código se rompe, un aviso para recargar y un recuento en GoatCounter ─────────────
+     Al panel solo llegan la sección («partido», nunca la dirección entera, que en las fichas lleva el nombre), el tipo
+     de error, el mensaje sin lo que va entre comillas (podría ser un dato), el fichero y la línea, y la versión.
+     Como mucho 5 por visita y sin repetir. Los cortes de red (sin cobertura) no cuentan: no son un fallo de la web. */
+  const VER_FALLO = ((document.currentScript || {}).src || '').split('v=')[1] || '';   // (VERSION se define más abajo)
+  const FALLO = { n: 0, vistos: new Set() };
+  const NUESTRO = /\/assets\/[\w.-]+\.js/;
+  const DE_RED = /Failed to fetch|Load failed|NetworkError|network error|aborted/i;
+  function avisoFallo() {
+    if (document.querySelector('.aviso-fallo') || !document.body) return;
+    const el = document.createElement('div');
+    el.className = 'aviso-fallo'; el.setAttribute('role', 'alert');
+    el.innerHTML = '<span>Algo ha fallado en esta página.</span><button type="button" data-recargar>Recargar</button><button type="button" class="x" data-cerrar aria-label="Cerrar el aviso">×</button>';
+    el.addEventListener('click', e => { if (e.target.closest('[data-recargar]')) location.reload(); else if (e.target.closest('[data-cerrar]')) el.remove(); });
+    document.body.appendChild(el);
+  }
+  function fallo(err, { aviso = true } = {}) {
+    try {
+      const e = err instanceof Error ? err : new Error(String(err || 'desconocido'));
+      console.error('[MADRIDPATINA] fallo:', e);
+      const sec = (location.hash.replace(/^#\/?/, '').split('/')[0] || 'inicio').replace(/[^a-z]/g, '').slice(0, 20) || 'inicio';
+      const pila = String(e.stack || '').match(/assets\/([\w.-]+\.js)[^\s:)]*:(\d+)/);
+      const msg = String(e.message).replace(/(['"`]).*?\1/g, '…').replace(/\s+/g, ' ').slice(0, 120);
+      const clave = [sec, e.name, msg, pila && pila[2]].join('|');
+      if (FALLO.n < 5 && !FALLO.vistos.has(clave)) {
+        FALLO.vistos.add(clave); FALLO.n++;
+        const gc = window.goatcounter;
+        if (gc && gc.count) gc.count({ path: `fallo/${sec}/${e.name || 'Error'}`, title: `${msg} · ${pila ? pila[1] + ':' + pila[2] : '¿?'} · v ${VER_FALLO}`, event: true });
+      }
+      if (aviso) avisoFallo();
+    } catch (x) { /* el aviso de fallos no puede fallar */ }
+  }
+  addEventListener('error', ev => { if (NUESTRO.test(ev.filename || '') || (ev.error && NUESTRO.test(ev.error.stack || ''))) fallo(ev.error || ev.message); });
+  addEventListener('unhandledrejection', ev => {
+    const r = ev.reason;
+    if (!(r instanceof Error) || r.name === 'AbortError' || DE_RED.test(r.message) || !NUESTRO.test(r.stack || '')) return;
+    fallo(r);
+  });
+
   /* ── Animaciones (handoff_animaciones/README.md) ─────────────────────────────────────────────
      · data-anim="mpUp .4s ease 120ms" en un elemento: se anima UNA vez cuando entra en pantalla (25 % visible;
        en bloques más altos que la pantalla, cuando ocupa un cuarto de ella). Lo de arriba del todo, al cargar.
@@ -3841,6 +3880,7 @@
     else if (atras) S.hist.pop();
     else if (prevRoute && prevRoute !== location.hash) S.hist = S.hist.concat([prevRoute]).slice(-10);
     navReset = goingBack = false; prevRoute = location.hash;
+    const av = document.querySelector('.aviso-fallo'); if (av) av.remove();   // otra página: el aviso de fallo era de la anterior
     window.scrollTo(0, 0); render();
     if (atras && POS[location.hash]) { const y = POS[location.hash]; requestAnimationFrame(() => window.scrollTo(0, y)); }   // vuelve a donde estaba
   });
@@ -6349,21 +6389,31 @@
   // qué tiene el servicio (data/servicio.json): se pide a la vez que app.json, así «¿Eres jugador?» sale ya en la primera pantalla
   const pSrv = srvP = (API.includes('localhost') ? Promise.resolve({ almacen: true, video: true, apodo: true })
     : fetch('data/servicio.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {}))).catch(() => ({}));
-  fetch('data/app.json', { cache: 'no-cache' }).then(r => r.json()).then(app => Promise.all([pHist, pSrv]).then(([h, srv]) => {
-    A = app;
-    SRV = srv || {};
-    hCargando = false;
-    if (h) H = prepH(h);
-    prepApodos();
-    if (!location.hash && S.route) history.replaceState(null, '', S.route);
-    prevRoute = location.hash;
-    let introVista = false;
-    try { introVista = sessionStorage.getItem(INTRO) === '1'; } catch (e) { /* sin almacenamiento */ }
-    introVistaCarga = introVista || !esInicio(HASH_INICIAL);
-    if (!introVistaCarga) abrirIntro(true);
-    render();
-    arrancarDirecto();
-    cargarSemana();
-    cargarApodos();
-  })).catch(() => { view.innerHTML = '<div class="loading">No se ha podido cargar la web. Prueba a recargar la página.</div>'; });
+  // sin datos (sin cobertura o fichero roto): «No se ha podido cargar»; si los datos llegan pero la web falla al
+  // arrancar, se dice otra cosa y se cuenta como fallo
+  let arrancada = false;
+  fetch('data/app.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null).then(app => {
+    if (!app) { view.innerHTML = '<div class="loading">No se ha podido cargar la web. Prueba a recargar la página.</div>'; return; }
+    return Promise.all([pHist, pSrv]).then(([h, srv]) => {
+      A = app;
+      SRV = srv || {};
+      hCargando = false;
+      if (h) H = prepH(h);
+      prepApodos();
+      if (!location.hash && S.route) history.replaceState(null, '', S.route);
+      prevRoute = location.hash;
+      let introVista = false;
+      try { introVista = sessionStorage.getItem(INTRO) === '1'; } catch (e) { /* sin almacenamiento */ }
+      introVistaCarga = introVista || !esInicio(HASH_INICIAL);
+      if (!introVistaCarga) abrirIntro(true);
+      render();
+      arrancada = true;
+      arrancarDirecto();
+      cargarSemana();
+      cargarApodos();
+    });
+  }).catch(e => {
+    fallo(e, { aviso: arrancada });
+    if (!arrancada) view.innerHTML = '<div class="loading">Algo ha fallado al mostrar la web. Prueba a recargar la página.</div>';
+  });
 })();

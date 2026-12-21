@@ -23,9 +23,9 @@
 <link rel="preload" href="data/historico.json" as="fetch" crossorigin>
 <link rel="preload" href="assets/fonts/big-shoulders-display-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-sans-condensed-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fuentes.css?v=2026-12-19r1">
-<link rel="stylesheet" href="assets/estilos.css?v=2026-12-19r1">
-<link rel="stylesheet" href="assets/animaciones.css?v=2026-12-19r1">
+<link rel="stylesheet" href="assets/fuentes.css?v=2026-12-20r1">
+<link rel="stylesheet" href="assets/estilos.css?v=2026-12-20r1">
+<link rel="stylesheet" href="assets/animaciones.css?v=2026-12-20r1">
 </head>
 <body>
 <header class="top">
@@ -63,13 +63,19 @@
     history.replaceState(null, '', location.pathname + '#/');
   }
 </script>
-<script src="assets/directo.js?v=2026-12-19r1"></script>
-<script src="assets/app.js?v=2026-12-19r1"></script>
-<!-- visitas (GoatCounter: sin cookies ni datos personales). La web cambia de página por el «#», así que se cuenta también cada cambio. -->
+<script src="assets/directo.js?v=2026-12-20r1"></script>
+<script src="assets/app.js?v=2026-12-20r1"></script>
+<!-- visitas (GoatCounter: sin cookies ni datos personales). La web cambia de página por el «#», así que se cuenta también cada cambio.
+     Sin nombres: la ficha de un jugador lleva su nombre en la dirección (#/jugador/nombre-apellidos) y en el título de la
+     pestaña, así que a GoatCounter solo le llega «#/jugador» y «MADRIDPATINA · Jugador». -->
 <script>
-  window.goatcounter = { path: function (p) { return p + location.hash; } };
+  function mpVisita() {
+    var h = location.hash, jug = /^#\/jugador\//.test(h);
+    return { path: location.pathname + (jug ? '#/jugador' : h), title: jug ? 'MADRIDPATINA · Jugador' : document.title };
+  }
+  window.goatcounter = { path: function () { return mpVisita().path; }, title: function () { return mpVisita().title; } };
   window.addEventListener('hashchange', function () {
-    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: location.pathname + location.hash });
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count(mpVisita());
   });
 </script>
 <script data-goatcounter="https://madridpatinahl.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
