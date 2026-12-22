@@ -2,51 +2,6 @@
  "actualizado": "2026-12-22",
  "items": [
   {
-   "liga": "alevin-2",
-   "equipo": "MADRIDPATINA",
-   "nuestro": true,
-   "tipo": "clasif",
-   "titulo": "La clasificación no cuadra",
-   "texto": "La FMP le da 3 puntos en 7 partidos (1 ganado, 6 perdidos); con los resultados del calendario y las actas salen 6 puntos en 6 partidos (2 ganados, 4 perdidos).",
-   "id": "clasif|alevin-2||||MADRIDPATINA|La FMP le da 3 puntos en 7 partidos (1 ganado, 6 perdidos); con los resultados del calendario y las actas salen 6 puntos en 6 partidos (2 ganados, 4 perdidos)."
-  },
-  {
-   "liga": "alevin-2",
-   "j": 7,
-   "fecha": "2026-12-13",
-   "local": "MADRIDPATINA",
-   "visitante": "KAMIKAZES B",
-   "nuestro": true,
-   "tipo": "oficial",
-   "titulo": "La FMP da otro resultado",
-   "texto": "En pista, 11–7; la FMP lo da como 0–1.",
-   "id": "oficial|alevin-2|7|MADRIDPATINA|KAMIKAZES B||En pista, 11–7; la FMP lo da como 0–1."
-  },
-  {
-   "liga": "alevin-2",
-   "j": 5,
-   "fecha": "2026-11-22",
-   "local": "MADRIDPATINA",
-   "visitante": "PINGÜINOS B",
-   "nuestro": true,
-   "tipo": "oficial",
-   "titulo": "La FMP da otro resultado",
-   "texto": "En pista, 8–0; la FMP lo da como 0–1.",
-   "id": "oficial|alevin-2|5|MADRIDPATINA|PINGÜINOS B||En pista, 8–0; la FMP lo da como 0–1."
-  },
-  {
-   "liga": "alevin-2",
-   "j": 2,
-   "fecha": "2026-10-18",
-   "local": "MADRIDPATINA",
-   "visitante": "ROLLYBEARS",
-   "nuestro": true,
-   "tipo": "oficial",
-   "titulo": "La FMP da otro resultado",
-   "texto": "En pista, 9–4; la FMP lo da como 0–1.",
-   "id": "oficial|alevin-2|2|MADRIDPATINA|ROLLYBEARS||En pista, 9–4; la FMP lo da como 0–1."
-  },
-  {
    "liga": "senior-4",
    "j": 3,
    "fecha": "2026-10-25",
@@ -57,15 +12,6 @@
    "titulo": "El calendario y el acta no coinciden",
    "texto": "El calendario de la FMP dice 4–3 y el acta, 4–2.",
    "id": "cal_acta|senior-4|3|RAPTORS B|MADRIDPATINA C||El calendario de la FMP dice 4–3 y el acta, 4–2."
-  },
-  {
-   "liga": "alevin-2",
-   "equipo": "MAMUTS B",
-   "nuestro": false,
-   "tipo": "clasif",
-   "titulo": "La clasificación no cuadra",
-   "texto": "La FMP le da 9 puntos en 5 partidos (3 ganados, 2 perdidos); con los resultados del calendario y las actas salen 6 puntos en 5 partidos (2 ganados, 3 perdidos).",
-   "id": "clasif|alevin-2||||MAMUTS B|La FMP le da 9 puntos en 5 partidos (3 ganados, 2 perdidos); con los resultados del calendario y las actas salen 6 puntos en 5 partidos (2 ganados, 3 perdidos)."
   },
   {
    "liga": "senior-4",

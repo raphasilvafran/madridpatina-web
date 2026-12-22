@@ -1225,12 +1225,20 @@
   const escL = (n, size) => escudo(n, size);
   // la clasificación (escudo, PJ, G y P con los penaltis, goles, puntos y la barra) y las tarjetas de los líderes: las usan
   // la ficha de la liga y la primera vuelta. `nota` va ya escapada
+  // Es una tabla de verdad (<table>, con su título, sus cabeceras de columna y el equipo como cabecera de fila) para que
+  // un lector de pantalla diga «Puntos, 18» y no una ristra de números. Se pinta igual que antes: cada fila es una
+  // rejilla (por eso lleva los role a mano: al cambiarle el display, algunos navegadores dejan de tratarla como tabla).
+  // El enlace va en el nombre del equipo y su zona de toque cubre toda la fila (.lg-f-a::after). La barra y las flechas
+  // son adorno. «Goles» no cabe en el móvil: no se ve, pero se sigue leyendo.
   const tablaLg = (L, filasC, nota) => { const top = Math.max(1, filasC[0] ? filasC[0].pts : 1);
-    const filas = filasC.map(c => { const pw = Math.max(0, Math.min(c.e || 0, c.pts - 3 * c.v - (c.e || 0))), pl = (c.e || 0) - pw, mv = c.cambio_puesto || 0;
-      return `<a class="lg-f${c.nuestro ? ' nos' : ''}${c.puesto <= 3 ? ' top' : ''}${c.puesto === 1 ? ' uno' : ''}" href="${hT(c.equipo) || hClub(c.equipo) || hLg(L.id)}"><span class="lg-f-p"><b class="cifra">${c.puesto}</b>${mv ? `<span class="${mv > 0 ? 'sube' : 'baja'}">${mv > 0 ? '▲' + mv : '▼' + -mv}</span>` : ''}</span>
-        <span class="lg-f-e">${escL(c.equipo, 28)}<b>${esc(largoEq(c.equipo, L.id))}</b></span><span class="lg-f-n">${c.pj}</span><span class="lg-f-n g">${c.v + pw}</span><span class="lg-f-n p">${c.d + pl}</span>
-        <span class="lg-f-n gl">${c.gf}–${c.gc}</span><b class="cifra lg-f-pts">${c.pts}</b><span class="lg-f-bar"><i data-bx style="--i:${c.puesto - 1};width:${(c.pts / top * 100).toFixed(1)}%"></i></span></a>`; }).join('');
-    return `<div class="lg-tabla" data-dib><div class="lg-f cab"><span></span><span>Equipo</span><span class="lg-f-n">PJ</span><span class="lg-f-n">G</span><span class="lg-f-n">P</span><span class="lg-f-n gl">Goles</span><span class="lg-f-pts">Pts</span></div>${filas}
+    const col = (corto, largo, cls) => `<th scope="col" role="columnheader"${cls ? ` class="${cls}"` : ''}>${largo ? `<span aria-hidden="true">${corto}</span><span class="sr-only">${largo}</span>` : corto}</th>`;
+    const filas = filasC.map(c => { const pw = Math.max(0, Math.min(c.e || 0, c.pts - 3 * c.v - (c.e || 0))), pl = (c.e || 0) - pw, mv = c.cambio_puesto || 0, n = Math.abs(mv);
+      return `<tr role="row" class="lg-f${c.nuestro ? ' nos' : ''}${c.puesto <= 3 ? ' top' : ''}${c.puesto === 1 ? ' uno' : ''}"><td role="cell" class="lg-f-p"><b class="cifra">${c.puesto}</b>${mv ? `<span class="${mv > 0 ? 'sube' : 'baja'}" aria-hidden="true">${mv > 0 ? '▲' + mv : '▼' + -mv}</span><span class="sr-only">, ${mv > 0 ? 'sube' : 'baja'} ${n} puesto${n > 1 ? 's' : ''}</span>` : ''}</td>
+        <th scope="row" role="rowheader" class="lg-f-e"><a class="lg-f-a" href="${hT(c.equipo) || hClub(c.equipo) || hLg(L.id)}">${escL(c.equipo, 28)}<b>${esc(largoEq(c.equipo, L.id))}</b></a></th><td role="cell" class="lg-f-n">${c.pj}</td><td role="cell" class="lg-f-n g">${c.v + pw}</td><td role="cell" class="lg-f-n p">${c.d + pl}</td>
+        <td role="cell" class="lg-f-n gl">${c.gf}–${c.gc}</td><td role="cell" class="cifra lg-f-pts">${c.pts}</td><td class="lg-f-bar" aria-hidden="true"><i data-bx style="--i:${c.puesto - 1};width:${(c.pts / top * 100).toFixed(1)}%"></i></td></tr>`; }).join('');
+    return `<div class="lg-tabla" data-dib><table class="lg-t" role="table"><caption class="sr-only">Clasificación de ${esc(L.nombre)}</caption>
+      <thead role="rowgroup"><tr role="row" class="lg-f cab">${col('', 'Puesto')}${col('Equipo')}${col('PJ', 'Partidos jugados', 'lg-f-n')}${col('G', 'Ganados', 'lg-f-n')}${col('P', 'Perdidos', 'lg-f-n')}${col('Goles', 'Goles a favor y en contra', 'lg-f-n gl')}${col('Pts', 'Puntos', 'lg-f-pts')}</tr></thead>
+      <tbody role="rowgroup">${filas}</tbody></table>
       <div class="pv-nota">${nota}</div></div>`; };
   const LT = [['goleadores', 'Goleador', x => x.goles], ['asistentes', 'Asistente', x => x.asistencias], ['porteros', 'Portero', x => dec((+x.pct_paradas || 0).toFixed(1)) + '%'], ['sancionados', 'Más sancionado', x => fmin(x.minutos)]];
   // conFK: sin foto en la lista (vuelta.json no las trae), la de app.json si la hay (solo adultos)
@@ -3554,7 +3562,7 @@
     const sec = (id, n, k, t, lead, cuerpo) => `<section id="m-${id}" class="mt-sec" data-anim="mpUp .45s cubic-bezier(.2,.8,.2,1)">
         <div class="mt-cab"><span class="n">${n}</span><div><div class="k">${k}</div><h2>${t}</h2></div></div><p class="mt-lead">${lead}</p>${cuerpo}</section>`;
     const td = (x, cl = '') => `<td${cl ? ` class="${cl}"` : ''}>${x}</td>`;
-    const tabla = (cab, filas) => `<div class="mt-tabla"><table><thead><tr>${cab.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${filas.join('')}</tbody></table></div>`;
+    const tabla = (cab, filas) => `<div class="mt-tabla"><table><thead><tr>${cab.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${filas.join('')}</tbody></table></div>`;
 
     // 1 · los datos
     const datos = sec('datos', '01', 'LOS DATOS', 'De dónde salen', 'Todos los resultados, goles, asistencias, sanciones y paradas salen de las actas de la Federación Madrileña de Patinaje (FMP), desde la temporada 2016/17. La web se actualiza cada noche' + (DIRECTO_PAUSADO ? '.' : ' y, mientras se juega, el directo va leyendo el acta del partido.'), `
