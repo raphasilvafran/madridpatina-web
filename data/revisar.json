@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21",
+ "actualizado": "2026-12-22",
  "items": [
   {
    "liga": "alevin-2",
@@ -76,8 +76,8 @@
    "nuestro": false,
    "tipo": "sin_resultado",
    "titulo": "Sin resultado",
-   "texto": "Era el 13 de diciembre, hace 8 días, y no hay acta ni resultado en el calendario de la FMP.",
-   "id": "sin_resultado|senior-4|7|RAPTORS B|CORSARIOS||Era el 13 de diciembre, hace 8 días, y no hay acta ni resultado en el calendario de la FMP."
+   "texto": "Era el 13 de diciembre, hace 9 días, y no hay acta ni resultado en el calendario de la FMP.",
+   "id": "sin_resultado|senior-4|7|RAPTORS B|CORSARIOS||Era el 13 de diciembre, hace 9 días, y no hay acta ni resultado en el calendario de la FMP."
   },
   {
    "liga": "alevin-2",
@@ -88,8 +88,8 @@
    "nuestro": false,
    "tipo": "sin_resultado",
    "titulo": "Sin resultado",
-   "texto": "Era el 28 de noviembre, hace 23 días, y no hay acta ni resultado en el calendario de la FMP.",
-   "id": "sin_resultado|alevin-2|6|PINGÜINOS B|RENOS MÓSTOLES||Era el 28 de noviembre, hace 23 días, y no hay acta ni resultado en el calendario de la FMP."
+   "texto": "Era el 28 de noviembre, hace 24 días, y no hay acta ni resultado en el calendario de la FMP.",
+   "id": "sin_resultado|alevin-2|6|PINGÜINOS B|RENOS MÓSTOLES||Era el 28 de noviembre, hace 24 días, y no hay acta ni resultado en el calendario de la FMP."
   },
   {
    "liga": "alevin-2",
@@ -100,8 +100,8 @@
    "nuestro": false,
    "tipo": "sin_resultado",
    "titulo": "Sin resultado",
-   "texto": "Era el 28 de noviembre, hace 23 días, y no hay acta ni resultado en el calendario de la FMP.",
-   "id": "sin_resultado|alevin-2|6|ROLLYBEARS|CPLM B||Era el 28 de noviembre, hace 23 días, y no hay acta ni resultado en el calendario de la FMP."
+   "texto": "Era el 28 de noviembre, hace 24 días, y no hay acta ni resultado en el calendario de la FMP.",
+   "id": "sin_resultado|alevin-2|6|ROLLYBEARS|CPLM B||Era el 28 de noviembre, hace 24 días, y no hay acta ni resultado en el calendario de la FMP."
   },
   {
    "liga": "alevin-2",
@@ -112,8 +112,8 @@
    "nuestro": false,
    "tipo": "sin_resultado",
    "titulo": "Sin resultado",
-   "texto": "Era el 14 de noviembre, hace 37 días, y no hay acta ni resultado en el calendario de la FMP.",
-   "id": "sin_resultado|alevin-2|4|MAMUTS B|KAMIKAZES B||Era el 14 de noviembre, hace 37 días, y no hay acta ni resultado en el calendario de la FMP."
+   "texto": "Era el 14 de noviembre, hace 38 días, y no hay acta ni resultado en el calendario de la FMP.",
+   "id": "sin_resultado|alevin-2|4|MAMUTS B|KAMIKAZES B||Era el 14 de noviembre, hace 38 días, y no hay acta ni resultado en el calendario de la FMP."
   },
   {
    "liga": "alevin-2",
@@ -124,8 +124,8 @@
    "nuestro": false,
    "tipo": "sin_resultado",
    "titulo": "Sin resultado",
-   "texto": "Era el 3 de octubre, hace 79 días, y no hay acta ni resultado en el calendario de la FMP.",
-   "id": "sin_resultado|alevin-2|1|ROLLYBEARS|PINGÜINOS B||Era el 3 de octubre, hace 79 días, y no hay acta ni resultado en el calendario de la FMP."
+   "texto": "Era el 3 de octubre, hace 80 días, y no hay acta ni resultado en el calendario de la FMP.",
+   "id": "sin_resultado|alevin-2|1|ROLLYBEARS|PINGÜINOS B||Era el 3 de octubre, hace 80 días, y no hay acta ni resultado en el calendario de la FMP."
   }
  ]
 }
