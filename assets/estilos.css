@@ -149,6 +149,10 @@ h1.pt, h2.lab { margin: 0; }
 h1.pt { font-size: inherit; font-weight: inherit; }
 /* solo para lectores de pantalla */
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* enlace de salto: lo primero al tabular, y solo se ve con el foco. El contenido recibe el foco al saltar y al cambiar de página, sin aro: no es un control */
+.salto { position: fixed; left: 8px; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 20; display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #F4F4F5; color: #0D0D0E; font-size: 15px; font-weight: 700; transform: translateY(-200%); }
+.salto:focus { transform: none; }
+#view:focus { outline: none; }
 /* foco con teclado bien visible; dentro de tarjetas y del menú, hacia dentro para que no se corte */
 a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid #FF6B63; outline-offset: 2px; }
 .card a:focus-visible, .card button:focus-visible, .nav a:focus-visible { outline-offset: -3px; }

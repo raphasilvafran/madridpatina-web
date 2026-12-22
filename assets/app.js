@@ -4022,6 +4022,24 @@
     return null;
   }
   let prevRoute = null, navReset = false, goingBack = false;
+  // la «página» de una dirección. Lo que cambia dentro de una misma vista no es otra página: la semana de Inicio, la jornada o
+  // el apartado de una liga, el equipo elegido en Jugadores, el apartado de Método, la liga nacional elegida o el segundo de un vídeo
+  const paginaDe = h => { const p = (h || '').replace(/^#\/?/, '').split('/').filter(Boolean), v = TOP[p[0]] ? p[0] : 'inicio';
+    if (v === 'inicio' || v === 'jornada') return 'inicio';
+    if (v === 'liga') return v + '/' + p[1] + (p[2] === 'ida' || p[2] === 'temporada' ? '/' + p[2] : '');
+    if (v === 'nacional') return v + (p[1] === 'club' ? '/club/' + p[2] : '');
+    if (v === 'directo') return v + '/' + p[1] + (p[2] === 'resumen' ? '/resumen' : '');
+    if (v === 'partido') return p.join('/');
+    return ['metodo', 'nuevo', 'privacidad', 'jugadores', 'pretemporada'].includes(v) ? v : v + '/' + p[1]; };
+  // al cambiar de página: el foco va al contenido (si no, se queda en un enlace que ya no existe y el teclado vuelve a empezar
+  // desde arriba) y el lector de pantalla oye qué página es. No en la primera carga, que eso ya lo hace el navegador
+  let nombrePag = '';
+  function anunciaPagina() {
+    if (introEl) return;   // con la ventana del principio delante, el foco es suyo
+    view.focus({ preventScroll: true });
+    const a = $('#aviso-pag'); if (!a) return;
+    a.textContent = ''; setTimeout(() => { a.textContent = nombrePag; }, 80);   // vaciar y volver a escribir: así se dice aunque el texto sea el mismo
+  }
   // 7a · la píldora roja se desliza desde la sección anterior (y se recoloca si cambia el ancho de la ventana)
   let pilAntes = null, secAntes = null, animarAlCerrar = false;
   function pildora(desliza) {
@@ -4101,7 +4119,19 @@
     const dF = datosFmp(), pieDatos = dF ? `Datos de la Federación Madrileña de Patinaje del ${fdc(dF).toLowerCase()}${datosViejos(dF) ? ' · <b>pueden faltar resultados recientes</b>' : ''}`
       : `Datos: Federación Madrileña de Patinaje · actualizado ${fdc(A.actualizado).toLowerCase()}`;
     const pie = `<footer class="pie"><span>MADRIDPATINA · Temporada ${esc(A.temporada)}</span><span>${DIRECTO_PAUSADO ? '' : `<a href="${TELEGRAM}" target="_blank" rel="noopener">Avisos en Telegram</a> · `}<a href="#/nuevo">¿Nuevo en el hockey línea?</a> · <a href="#/metodo">Cómo lo calculamos</a> · <a href="#/privacidad">Privacidad</a> · ${pieDatos}</span></footer>`;
-    view.innerHTML = back + html + pie;
+    // el título de la pestaña dice qué página es (el jugador, el partido, el equipo o la liga)
+    const pp = mDe, jj = v === 'jugador' && A.jugadores[parts[1]], ee = v === 'equipo' && A.equipos.find(x => x.id === parts[1]), ll = v === 'liga' && lgOf(parts[1]);
+    const det = jj ? corto(jj, true) : pp ? abr(pp.local) + ' ' + (pp.gl != null ? pp.gl + '–' + pp.gv : 'vs') + ' ' + abr(pp.visitante) : rp ? 'Previa · ' + etqEq(rp.c.local, rp.L.id, true) + ' – ' + etqEq(rp.c.visitante, rp.L.id, true) : ee ? tituloOf(ee) : ll ? (parts[2] === 'ida' ? 'Mitad de liga · ' : parts[2] === 'temporada' ? 'Final de temporada · ' : '') + ll.nombre : '';
+    const rsT = v === 'directo' && RS.m && RS.m.idp === parts[1] ? (parts[2] === 'resumen' ? 'Así fue · ' : RS.fase === 'fin' ? '' : 'En directo · ') + abr(RS.m.local) + ' ' + RS.m.gl + '–' + RS.m.gv + ' ' + abr(RS.m.visitante) : '';
+    const titulo = rsT || det || TITLES[v];
+    document.title = 'MADRIDPATINA · ' + titulo;
+    // dicho en voz alta, «TRE 3–2 MP A» no se entiende: para quien usa lector de pantalla, los partidos van con los nombres enteros
+    const marc = (l, vi, gl, gv) => (gl != null ? `${l} ${gl}, ${vi} ${gv}` : `${l} contra ${vi}`);
+    nombrePag = pp ? marc(largoEq(pp.local, pp.liga), largoEq(pp.visitante, pp.liga), pp.gl, pp.gv) : rp ? 'Previa: ' + marc(largoEq(rp.c.local, rp.L.id), largoEq(rp.c.visitante, rp.L.id))
+      : rsT ? (parts[2] === 'resumen' ? 'Así fue: ' : RS.fase === 'fin' ? '' : 'En directo: ') + marc(RS.m.local, RS.m.visitante, RS.m.gl, RS.m.gv) : titulo;
+    // toda página lleva un <h1>: donde la vista no trae el suyo (el partido, la previa, el directo, una espera…), uno que solo oye el lector de pantalla
+    const h1 = /<h1[\s>]/.test(html) ? '' : `<h1 class="sr-only">${esc(nombrePag)}</h1>`;
+    view.innerHTML = back + h1 + html + pie;
     if (!VID) cargarVideos().then(() => { const m = /^#\/directo\/([^/]+)\/resumen/.exec(location.hash); if (/^#\/partido\//.test(location.hash) || (m && VID[decodeURIComponent(m[1])])) render(); });
     if ((v === 'metodo' || v === 'nuevo' || v === 'privacidad') && parts[1]) setTimeout(() => { const el = document.getElementById((v === 'nuevo' ? 'n-' : 'm-') + parts[1]); if (el) el.scrollIntoView({ block: 'start' }); }, 60);
     if ((v === 'inicio' || v === 'jornada') && parts[1]) setTimeout(() => { const el = document.getElementById('semana'); if (el) el.scrollIntoView({ block: 'start' }); }, 60);   // al cambiar de semana
@@ -4130,11 +4160,6 @@
     tablasDeslizables(view);
     // con la intro delante, la web se anima al cerrarla
     if (introEl) animarAlCerrar = true; else animar(view);
-    // el título de la pestaña dice qué página es (el jugador, el partido, el equipo o la liga)
-    const pp = v === 'partido' && A.partidos[parts[1]], jj = v === 'jugador' && A.jugadores[parts[1]], ee = v === 'equipo' && A.equipos.find(x => x.id === parts[1]), ll = v === 'liga' && lgOf(parts[1]);
-    const det = jj ? corto(jj, true) : pp ? abr(pp.local) + ' ' + (pp.gl != null ? pp.gl + '–' + pp.gv : 'vs') + ' ' + abr(pp.visitante) : rp ? 'Previa · ' + etqEq(rp.c.local, rp.L.id, true) + ' – ' + etqEq(rp.c.visitante, rp.L.id, true) : ee ? tituloOf(ee) : ll ? (parts[2] === 'ida' ? 'Mitad de liga · ' : parts[2] === 'temporada' ? 'Final de temporada · ' : '') + ll.nombre : '';
-    const rsT = v === 'directo' && RS.m && RS.m.idp === parts[1] ? (parts[2] === 'resumen' ? 'Así fue · ' : RS.fase === 'fin' ? '' : 'En directo · ') + abr(RS.m.local) + ' ' + RS.m.gl + '–' + RS.m.gv + ' ' + abr(RS.m.visitante) : '';
-    document.title = 'MADRIDPATINA · ' + (rsT || det || TITLES[v]);
     save({ route: location.hash, eq: S.eq, lg: S.lg });
     try { sessionStorage.setItem(HKEY, JSON.stringify(S.hist.slice(-10))); } catch (e) { /* sin almacenamiento */ }
   }
@@ -4146,6 +4171,7 @@
   });
   window.addEventListener('hashchange', () => {
     if (prevRoute) POS[prevRoute] = window.scrollY;
+    const pagAntes = prevRoute && paginaDe(prevRoute);
     const atras = !navReset && S.hist.length && S.hist[S.hist.length - 1] === location.hash;   // Atrás del navegador o «← Volver»
     if (navReset) S.hist = [];
     else if (atras) S.hist.pop();
@@ -4153,6 +4179,7 @@
     navReset = goingBack = false; prevRoute = location.hash;
     const av = document.querySelector('.aviso-fallo'); if (av) av.remove();   // otra página: el aviso de fallo era de la anterior
     window.scrollTo(0, 0); render();
+    if (pagAntes && paginaDe(location.hash) !== pagAntes) anunciaPagina();
     if (atras && POS[location.hash]) { const y = POS[location.hash]; requestAnimationFrame(() => window.scrollTo(0, y)); }   // vuelve a donde estaba
   });
 

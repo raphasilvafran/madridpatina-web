@@ -38,11 +38,13 @@
 <link rel="preload" href="data/historico.json" as="fetch" crossorigin>
 <link rel="preload" href="assets/fonts/big-shoulders-display-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-sans-condensed-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fuentes.css?v=2026-12-21r10">
-<link rel="stylesheet" href="assets/estilos.css?v=2026-12-21r10">
-<link rel="stylesheet" href="assets/animaciones.css?v=2026-12-21r10">
+<link rel="stylesheet" href="assets/fuentes.css?v=2026-12-22r1">
+<link rel="stylesheet" href="assets/estilos.css?v=2026-12-22r1">
+<link rel="stylesheet" href="assets/animaciones.css?v=2026-12-22r1">
 </head>
 <body>
+<!-- lo primero al tabular: salta el menú. Solo se ve cuando tiene el foco (el clic lo atiende el script de abajo) -->
+<a class="salto" id="salto" href="#view">Saltar al contenido</a>
 <header class="top">
   <!-- 9a · barra «En directo»: solo mientras juega un equipo nuestro (la rellena app.js) -->
   <div class="barra-directo" id="barra-directo" hidden><div class="bd-scroll" id="bd-scroll"></div></div>
@@ -59,7 +61,7 @@
     <a class="ic-cab ayuda" id="ayuda" href="#/metodo" title="Cómo lo calculamos" aria-label="Cómo lo calculamos"><span>?</span></a>
   </div>
 </header>
-<main class="wrap" id="view">
+<main class="wrap" id="view" tabindex="-1">
   <div class="carga" role="status" aria-label="Cargando">
     <div class="carga-cab"><div class="carga-esc"></div><div class="sk" style="height:22px;flex:1;max-width:180px"></div></div>
     <div class="sk" style="height:64px;width:60%"></div>
@@ -67,7 +69,14 @@
   </div>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Secciones"></nav>
+<!-- al cambiar de página, app.js escribe aquí su nombre para que el lector de pantalla lo diga -->
+<div class="sr-only" id="aviso-pag" aria-live="polite" aria-atomic="true"></div>
 <script>
+  // «Saltar al contenido»: lleva el foco al contenido sin tocar la dirección (la web cambia de página por el «#»).
+  // Sin dejar que el navegador mueva la página: pondría el principio del contenido debajo de la cabecera, que va fija
+  document.getElementById('salto').addEventListener('click', function (e) {
+    e.preventDefault(); document.getElementById('view').focus({ preventScroll: true }); window.scrollTo(0, 0);
+  });
   // #/no-contar: este dispositivo deja de contar en las visitas (o vuelve a contar). GoatCounter respeta «skipgc».
   if (location.hash === '#/no-contar' || location.hash === '#toggle-goatcounter') {
     try {
@@ -78,8 +87,8 @@
     history.replaceState(null, '', location.pathname + '#/');
   }
 </script>
-<script src="assets/directo.js?v=2026-12-21r10"></script>
-<script src="assets/app.js?v=2026-12-21r10"></script>
+<script src="assets/directo.js?v=2026-12-22r1"></script>
+<script src="assets/app.js?v=2026-12-22r1"></script>
 <!-- visitas (GoatCounter: sin cookies ni datos personales). La web cambia de página por el «#», así que se cuenta también cada cambio.
      Sin nombres: la ficha de un jugador lleva su nombre en la dirección (#/jugador/nombre-apellidos) y en el título de la
      pestaña, así que a GoatCounter solo le llega «#/jugador» y «MADRIDPATINA · Jugador». -->
