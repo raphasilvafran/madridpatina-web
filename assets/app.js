@@ -772,13 +772,25 @@
      recuerda mientras dura la visita (TAB_SEL), para que al volver a una página siga en la misma pestaña ── */
   const TAB_SEL = {};
   const pestanas = (id, lista, def) => { const sel = lista.some(([k]) => k === TAB_SEL[id]) ? TAB_SEL[id] : def;
-    return { sel, nav: `<nav class="pests" role="tablist" data-tabs="${id}">${lista.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === sel}">${l}</button>`).join('')}</nav>`,
-      panel: (k, html) => `<div class="panel" data-panel="${id}:${k}"${k === sel ? '' : ' hidden'}>${html}</div>` }; };
+    // con el teclado: una sola parada de Tab (la pestaña elegida) y, entre ellas, las flechas; cada pestaña dice qué panel abre
+    return { sel, nav: `<nav class="pests" role="tablist" data-tabs="${id}">${lista.map(([k, l]) => `<button type="button" role="tab" id="pt-${id}-${k}" data-tab="${k}" aria-selected="${k === sel}" aria-controls="pn-${id}-${k}" tabindex="${k === sel ? 0 : -1}">${l}</button>`).join('')}</nav>`,
+      panel: (k, html) => `<div class="panel" role="tabpanel" id="pn-${id}-${k}" aria-labelledby="pt-${id}-${k}" data-panel="${id}:${k}"${k === sel ? '' : ' hidden'}>${html}</div>` }; };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-tab]'), nav = b && b.closest('[data-tabs]'); if (!nav || !view.contains(nav)) return;
     const id = nav.dataset.tabs, k = b.dataset.tab; TAB_SEL[id] = k;
-    nav.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    nav.querySelectorAll('[data-tab]').forEach(x => { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
     view.querySelectorAll(`[data-panel^="${id}:"]`).forEach(p => { const on = p.dataset.panel === id + ':' + k; p.hidden = !on; if (on && MOV) repetir(p, 'mpFade .18s ease-out'); });
+  });
+  // flechas, Inicio y Fin: pasan a la pestaña de al lado (dando la vuelta), a la primera o a la última, y la abren
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const b = e.target.closest && e.target.closest('[data-tabs] [data-tab]'); if (!b || !view.contains(b)) return;
+    const ts = [...b.closest('[data-tabs]').querySelectorAll('[data-tab]')], i = ts.indexOf(b);
+    const j = e.key === 'ArrowRight' ? (i + 1) % ts.length : e.key === 'ArrowLeft' ? (i - 1 + ts.length) % ts.length : e.key === 'Home' ? 0 : e.key === 'End' ? ts.length - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault(); if (j === i) return;
+    ts[j].focus(); ts[j].click();
+    ts[j].scrollIntoView({ block: 'nearest', inline: 'center' });   // en el móvil la barra se desliza: que la pestaña quede entera a la vista (el foco solo no la trae si asoma un trozo)
   });
   // subpestañas en píldora (Cómo juega): igual, con data-sub
   document.addEventListener('click', e => {
