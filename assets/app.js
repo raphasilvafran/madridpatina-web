@@ -450,7 +450,12 @@
       const ns = filas.filter(x => x.nuestro);
       // todos los nuestros del día en esa pista: «Ven a las 16:15 y quédate: a las 17:45 juega MP C y a las 19:15, MP D.»
       const luego = ns.slice(1).map((x, i) => i ? `a las ${x.hora}, ${x.quien}` : `a las ${x.hora} ${x.derbi ? 'juegan' : 'juega'} ${x.quien}`);
-      const frase = ns.length > 1 ? `Ven a las ${ns[0].hora} y quédate: ${luego.length > 1 ? luego.slice(0, -1).join(', ') + ' y ' + luego[luego.length - 1] : luego[0]}.` : `Ven a vernos a las ${(ns[0] || filas[0]).hora}.`;
+      // si a alguno le falta la hora (la FMP aún no la ha puesto), la frase no la da: «Ven a las — y quédate…» no se entiende
+      const yLista = xs => (xs.length > 1 ? xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1] : xs[0] || '');
+      const sinHora = (ns.length ? ns : filas.slice(0, 1)).some(x => x.hora === '—');
+      const frase = sinHora
+        ? (ns.length > 1 ? `Ven a vernos: ese día jugamos ${ns.length} partidos (${yLista(ns.map(x => x.quien))}). Las horas, en cuanto la federación las confirme.` : 'Ven a vernos. La hora, en cuanto la federación la confirme.')
+        : ns.length > 1 ? `Ven a las ${ns[0].hora} y quédate: ${yLista(luego)}.` : `Ven a vernos a las ${(ns[0] || filas[0]).hora}.`;
       return `<section class="vernos${fuera ? ' fuera' : ''}">
         <div class="casa-cab"><span class="etq">${fuera ? 'Fuera · ven a animarnos' : 'En casa · ven a vernos'}${prevista(d.fecha) ? ' · fecha por confirmar' : ''}</span><div class="casa-tit"><span class="h2">${esc(fdLarga(d.fecha).toUpperCase())}</span><span class="casa-pista">${esc(d.pista || '')}</span></div></div>
         <div class="casa-linea" style="--n:${filas.length}">${filas.map(t => `<div class="casa-t${t.nuestro ? ' mp' : ''}">
